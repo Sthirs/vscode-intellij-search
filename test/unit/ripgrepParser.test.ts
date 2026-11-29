@@ -1,7 +1,7 @@
 import { readFileSync } from 'fs';
 import { join } from 'path';
 import { describe, expect, it } from 'vitest';
-import { RipgrepJsonParser, byteOffsetToUtf16, clipLine } from '../../src/core/ripgrepParser';
+import { RipgrepJsonParser, byteOffsetToUtf16, byteOffsetsToUtf16, clipLine, parseMatchMessage } from '../../src/core/ripgrepParser';
 
 const fixture = (name: string) => readFileSync(join(__dirname, 'fixtures', name), 'utf8');
 
@@ -56,7 +56,32 @@ describe('byteOffsetToUtf16', () => {
   });
 });
 
+describe('byteOffsetsToUtf16', () => {
+  it('converts unsorted offsets in one pass, across multibyte characters', () => {
+    const bytes = new TextEncoder().encode('aé😀b');
+    expect(byteOffsetsToUtf16(bytes, [7, 0, 3, 1, 8, 99])).toEqual([4, 0, 2, 1, 5, 5]);
+  });
+
+  it('stays fast for a 1 MiB line with a match on every character', () => {
+    const line = 'a'.repeat(1 << 20);
+    const submatches = Array.from({ length: line.length }, (_, i) => ({ start: i, end: i + 1 }));
+    const t0 = performance.now();
+    const m = parseMatchMessage({
+      type: 'match',
+      data: { path: { text: '/f' }, lines: { text: line }, line_number: 1, submatches },
+    });
+    expect(m.ranges).toHaveLength(line.length);
+    expect(m.ranges[12345]).toEqual([12345, 12346]);
+    expect(performance.now() - t0).toBeLessThan(2000);
+  });
+});
+
 describe('clipLine', () => {
+  it('keeps whitespace that belongs to a match', () => {
+    expect(clipLine('word  ', [[4, 6]])).toEqual({ text: 'word  ', ranges: [[4, 6]] });
+    expect(clipLine('  x', [[0, 1]])).toEqual({ text: '  x', ranges: [[0, 1]] });
+  });
+
   it('strips leading/trailing whitespace and shifts ranges', () => {
     expect(clipLine('    foo bar  ', [[8, 11]])).toEqual({ text: 'foo bar', ranges: [[4, 7]] });
   });

@@ -39,6 +39,9 @@ export function buildNativeSearchArgs(o: FindOptions, scope: NativeScope): Nativ
   } else {
     includes = positive;
   }
+  // VS Code extends include globs to their descendants (`<dir>/*` also matches `<dir>/sub/**`),
+  // so a non-recursive directory scope must exclude the nested files explicitly.
+  if (!scope.files?.length && dirs.length && !recursive) negative.push(...dirs.map((d) => `${d}/*/*`));
   return {
     query: o.query,
     isRegex: o.regex,

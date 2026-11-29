@@ -43,7 +43,28 @@ function base64ToBytes(b64: string): Uint8Array {
 
 /** Convert a UTF-8 byte offset into a UTF-16 index for `bytes`. */
 export function byteOffsetToUtf16(bytes: Uint8Array, byteOffset: number): number {
-  return decoder.decode(bytes.subarray(0, Math.min(byteOffset, bytes.length))).length;
+  return byteOffsetsToUtf16(bytes, [byteOffset])[0];
+}
+
+/**
+ * Convert many UTF-8 byte offsets into UTF-16 indexes in a single pass over `bytes`
+ * (streaming decode between consecutive offsets, so the cost is linear in the line length).
+ */
+export function byteOffsetsToUtf16(bytes: Uint8Array, byteOffsets: number[]): number[] {
+  const order = byteOffsets.map((_, i) => i).sort((a, b) => byteOffsets[a] - byteOffsets[b]);
+  const out = new Array<number>(byteOffsets.length);
+  const stream = new TextDecoder('utf-8');
+  let pos = 0;
+  let units = 0;
+  for (const i of order) {
+    const target = Math.max(0, Math.min(byteOffsets[i], bytes.length));
+    if (target > pos) {
+      units += stream.decode(bytes.subarray(pos, target), { stream: true }).length;
+      pos = target;
+    }
+    out[i] = units;
+  }
+  return out;
 }
 
 export function parseMatchMessage(msg: RgMatchMessage): RgMatch {
@@ -52,11 +73,11 @@ export function parseMatchMessage(msg: RgMatchMessage): RgMatch {
   const firstNl = allText.indexOf('\n');
   const firstLine = (firstNl === -1 ? allText : allText.slice(0, firstNl)).replace(/\r$/, '');
   const ranges: Range[] = [];
-  for (const sm of msg.data.submatches) {
-    const start = byteOffsetToUtf16(bytes, sm.start);
+  const offsets = byteOffsetsToUtf16(bytes, msg.data.submatches.flatMap((sm) => [sm.start, sm.end]));
+  for (let k = 0; k < msg.data.submatches.length; k++) {
+    const start = offsets[2 * k];
     if (start > firstLine.length) continue; // submatch starts on a later line
-    let end = byteOffsetToUtf16(bytes, sm.end);
-    end = Math.min(end, firstLine.length);
+    const end = Math.min(offsets[2 * k + 1], firstLine.length);
     if (end < start) continue;
     ranges.push([start, end]);
   }
@@ -106,6 +127,13 @@ export class RipgrepJsonParser {
 export function clipLine(text: string, ranges: Range[], maxChars = 400): { text: string; ranges: Range[] } {
   let start = text.length - text.trimStart().length;
   let end = text.trimEnd().length;
+  // Never trim whitespace that is part of a match.
+  for (const [s, e] of ranges) {
+    if (e > s) {
+      start = Math.min(start, s);
+      end = Math.max(end, Math.min(e, text.length));
+    }
+  }
   if (end < start) end = start;
   if (end - start > maxChars) {
     const first = ranges[0]?.[0] ?? start;
@@ -121,7 +149,7 @@ export function clipLine(text: string, ranges: Range[], maxChars = 400): { text:
     if (ne > ns) shifted.push([ns, ne]);
   }
   const prefix = start > 0 && text.slice(0, start).trim() ? '…' : '';
-  const suffix = end < text.trimEnd().length ? '…' : '';
+  const suffix = text.slice(end).trim() ? '…' : '';
   return {
     text: prefix + clipped + suffix,
     ranges: prefix ? shifted.map(([s, e]) => [s + 1, e + 1] as Range) : shifted,

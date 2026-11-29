@@ -9,6 +9,10 @@ describe('parseFileMask', () => {
   it('splits on commas and semicolons', () => {
     expect(parseFileMask('*.py, *.ts;*.tsx')).toEqual(['*.py', '*.ts', '*.tsx']);
   });
+  it('keeps commas inside brace alternatives and classes', () => {
+    expect(parseFileMask('*.{ts,tsx}, !*.{spec,test}.ts; [a,b].md')).toEqual(['*.{ts,tsx}', '!*.{spec,test}.ts', '[a,b].md']);
+  });
+  it('keeps escaped separators', () => expect(parseFileMask('a\\,b.txt, c.txt')).toEqual(['a\\,b.txt', 'c.txt']));
   it('keeps negations', () => expect(parseFileMask('*.ts, !*.test.ts')).toEqual(['*.ts', '!*.test.ts']));
   it('expands .ext shorthand', () => expect(parseFileMask('.yaml, !.md')).toEqual(['*.yaml', '!*.md']));
   it('keeps literal file names', () => expect(parseFileMask('deep.txt, !unicode.txt, Makefile')).toEqual(['deep.txt', '!unicode.txt', 'Makefile']));

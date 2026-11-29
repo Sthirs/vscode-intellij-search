@@ -105,3 +105,17 @@ describe('matchPath', () => {
     expect(matchPath('argocd/', 'x.yaml', 'home/argocd')).not.toBeNull();
   });
 });
+
+describe('fuzzyMatch with non-BMP and length-changing characters', () => {
+  it('matches emoji in the pattern', () => {
+    const r = fuzzyMatch('😀', '😀notes.txt');
+    expect(r).not.toBeNull();
+    expect(hl('😀notes.txt', r!.ranges)).toEqual(['😀']);
+  });
+
+  it('keeps original offsets when lowercasing changes the length', () => {
+    const name = 'İfoo.ts';
+    expect(hl(name, fuzzyMatch('foo', name)!.ranges)).toEqual(['foo']);
+    expect(hl(name, fuzzyMatch('ts', name)!.ranges)).toEqual(['ts']);
+  });
+});

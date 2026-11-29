@@ -77,10 +77,27 @@ function compile(a: Associations | undefined): CompiledAssociations {
   };
 }
 
+/** Overlay (light / high contrast) entries win per key; each association map keeps its own precedence. */
+function mergeAssociations(base: CompiledAssociations, overlay: CompiledAssociations): CompiledAssociations {
+  const merge = (b: Map<string, string>, o: Map<string, string>) => new Map([...b, ...o]);
+  return {
+    file: overlay.file ?? base.file,
+    folder: overlay.folder ?? base.folder,
+    rootFolder: overlay.rootFolder ?? base.rootFolder,
+    fileExtensions: merge(base.fileExtensions, overlay.fileExtensions),
+    fileNames: merge(base.fileNames, overlay.fileNames),
+    folderNames: merge(base.folderNames, overlay.folderNames),
+    rootFolderNames: merge(base.rootFolderNames, overlay.rootFolderNames),
+    languageIds: merge(base.languageIds, overlay.languageIds),
+  };
+}
+
 /** Resolves file/folder icons from a VS Code file icon theme document. */
 export class IconThemeResolver {
   private readonly base: CompiledAssociations;
   private readonly overlay: CompiledAssociations | undefined;
+  /** Base associations with the overlay merged in, map by map. */
+  private readonly effective: CompiledAssociations;
 
   constructor(
     private readonly doc: IconThemeDocument,
@@ -91,6 +108,7 @@ export class IconThemeResolver {
     this.base = compile(doc);
     const overlayDoc = kind === 'light' ? doc.light : kind === 'highContrast' ? doc.highContrast : undefined;
     this.overlay = overlayDoc ? compile(overlayDoc) : undefined;
+    this.effective = this.overlay ? mergeAssociations(this.base, this.overlay) : this.base;
   }
 
   fonts(): ResolvedFont[] {
@@ -110,10 +128,9 @@ export class IconThemeResolver {
   }
 
   iconIdFor(q: IconQuery): string | undefined {
-    for (const a of this.overlay ? [this.overlay, this.base] : [this.base]) {
-      const id = this.lookup(a, q);
-      if (id) return id;
-    }
+    // File names beat extensions beat language ids, whichever variant (base or overlay) defines them.
+    const id = this.lookup(this.effective, q);
+    if (id) return id;
     // Defaults: overlay default first, then base default.
     const pick = (a: CompiledAssociations | undefined): string | undefined =>
       !a ? undefined : q.isFolder ? (q.isRoot ? a.rootFolder ?? a.folder : a.folder) : a.file;
@@ -134,7 +151,15 @@ export class IconThemeResolver {
     if (def.iconPath) return { kind: 'svg', path: path.resolve(path.dirname(this.themeFile), def.iconPath) };
     if (def.fontCharacter) {
       const fontId = def.fontId ?? this.doc.fonts?.[0]?.id ?? '';
-      return { kind: 'font', char: decodeFontCharacter(def.fontCharacter), fontId, color: def.fontColor, size: def.fontSize };
+      const font = this.doc.fonts?.find((f) => f.id === fontId);
+      return {
+        kind: 'font',
+        char: decodeFontCharacter(def.fontCharacter),
+        fontId,
+        color: def.fontColor,
+        // The font's own size is the default for icons that don't set one.
+        size: def.fontSize ?? font?.size,
+      };
     }
     return undefined;
   }

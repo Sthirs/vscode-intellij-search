@@ -26,6 +26,21 @@ function isDigit(ch: string): boolean {
   return ch >= '0' && ch <= '9';
 }
 
+/** Lowercase one UTF-16 unit, keeping it when lowercasing would change the length (e.g. `İ`). */
+function foldUnit(ch: string): string {
+  const lower = ch.toLowerCase();
+  return lower.length === ch.length ? lower : ch;
+}
+
+/** Per-unit lowercase that preserves string length, so indexes map 1:1 onto the original name. */
+function foldUnits(s: string): string {
+  const lower = s.toLowerCase();
+  if (lower.length === s.length) return lower;
+  let out = '';
+  for (let i = 0; i < s.length; i++) out += foldUnit(s[i]);
+  return out;
+}
+
 export function computeWordStarts(name: string): boolean[] {
   const starts: boolean[] = new Array(name.length).fill(false);
   for (let i = 0; i < name.length; i++) {
@@ -55,7 +70,9 @@ export function fuzzyMatch(pattern: string, name: string): MatchResult | null {
   const chars: string[] = [];
   const forceStart: boolean[] = [];
   let pendingForce = false;
-  for (const ch of pattern) {
+  // Iterate UTF-16 code units (not code points) so pattern and name use the same units.
+  for (let k = 0; k < pattern.length; k++) {
+    const ch = pattern[k];
     if (ch === ' ' || ch === '*') {
       pendingForce = ch === ' ' && chars.length > 0;
       continue;
@@ -67,8 +84,8 @@ export function fuzzyMatch(pattern: string, name: string): MatchResult | null {
   if (chars.length === 0) return { score: 0, ranges: [] };
   if (chars.length > name.length) return null;
 
-  const lowerName = name.toLowerCase();
-  const lowerPat = chars.map((c) => c.toLowerCase());
+  const lowerName = foldUnits(name);
+  const lowerPat = chars.map(foldUnit);
   const wordStarts = computeWordStarts(name);
   const m = chars.length;
   const n = name.length;

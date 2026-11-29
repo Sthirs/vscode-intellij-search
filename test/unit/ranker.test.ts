@@ -42,6 +42,13 @@ describe('rankCandidates', () => {
     expect(ids.indexOf('home/x/my-infra-thing.yaml')).toBe(ids.length - 1);
   });
 
+  it('ranks backslash path queries like slash queries', () => {
+    const files = [c('src/config.ts'), c('src/config-extra.ts')];
+    const recent = new Map([['src/config-extra.ts', 0]]);
+    expect(rankCandidates(files, 'src\\config', { recent })[0].item.id).toBe('src/config.ts');
+    expect(rankCandidates(files, 'src/config', { recent })[0].item.id).toBe('src/config.ts');
+  });
+
   it('boosts recently used files', () => {
     const recent = new Map([['home/appsets/infra-prod-appset.yaml', 0]]);
     const r = rankCandidates(items, 'infra', { recent });

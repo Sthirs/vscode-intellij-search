@@ -20,6 +20,11 @@ describe('buildNativeSearchArgs', () => {
     expect(buildNativeSearchArgs(o, { directories: ['C:\\x'], recursive: false }).filesToInclude).toBe('C:/x/*');
     expect(buildNativeSearchArgs(o, { directories: ['/d'] }).filesToInclude).toBe('/d/**');
   });
+  it('excludes nested files for non-recursive directories', () => {
+    const r = buildNativeSearchArgs({ ...o, mask: '*.ts, !*.d.ts' }, { directories: ['/ws/src'], recursive: false });
+    expect([r.filesToInclude, r.filesToExclude]).toEqual(['/ws/src/*.ts', '*.d.ts, /ws/src/*/*']);
+    expect(buildNativeSearchArgs(o, { directories: ['/ws/src'] }).filesToExclude).toBe('');
+  });
   it('maps file and open-editor scopes', () => {
     expect(buildNativeSearchArgs({ ...o, mask: '*.ts' }, { files: ['/a/x.md'] }).filesToInclude).toBe('/a/x.md');
     expect(buildNativeSearchArgs(o, { onlyOpenEditors: true }).onlyOpenEditors).toBe(true);

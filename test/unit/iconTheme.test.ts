@@ -46,7 +46,7 @@ describe('IconThemeResolver (font theme)', () => {
 
   it('resolves by extension case-insensitively', () => {
     expect(r.resolve({ name: 'pvc.yaml', isFolder: false })).toEqual({
-      kind: 'font', char: '\uE07A', fontId: 'seti', color: '#a074c4', size: undefined,
+      kind: 'font', char: '\uE07A', fontId: 'seti', color: '#a074c4', size: '150%',
     });
     expect(r.iconIdFor({ name: 'A.YML', isFolder: false })).toBe('_yaml');
   });
@@ -60,6 +60,18 @@ describe('IconThemeResolver (font theme)', () => {
     const light = new IconThemeResolver(fontTheme, '/t.json', 'light');
     expect(light.iconIdFor({ name: 'x.yaml', isFolder: false })).toBe('_yaml_light');
     expect(light.iconIdFor({ name: 'x.yml', isFolder: false })).toBe('_yaml');
+  });
+
+  it('keeps base file-name matches above overlay extension matches', () => {
+    const theme = { ...fontTheme, fileNames: { 'special.yaml': '_md' } };
+    const light = new IconThemeResolver(theme, '/t.json', 'light');
+    expect(light.iconIdFor({ name: 'special.yaml', isFolder: false })).toBe('_md');
+    expect(light.iconIdFor({ name: 'other.yaml', isFolder: false })).toBe('_yaml_light');
+  });
+
+  it('lets an explicit icon fontSize override the font size', () => {
+    const theme = { ...fontTheme, iconDefinitions: { ...fontTheme.iconDefinitions, _big: { fontCharacter: 'x', fontSize: '200%' } } };
+    expect(new IconThemeResolver(theme, '/t.json').definition('_big')).toMatchObject({ size: '200%' });
   });
 
   it('returns undefined for folders when the theme has no folder icons', () => {

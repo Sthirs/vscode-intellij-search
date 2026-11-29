@@ -52,7 +52,7 @@ export function rankCandidates<T extends RankCandidate>(
   options: RankOptions = {},
 ): RankedItem<T>[] {
   const limit = options.limit ?? 200;
-  const trimmed = pattern.trim();
+  const trimmed = pattern.trim().replace(/\\/g, '/');
   const out: RankedItem<T>[] = [];
   const namePattern = trimmed.includes('/') ? trimmed.slice(trimmed.lastIndexOf('/') + 1) : trimmed;
   for (const item of candidates) {

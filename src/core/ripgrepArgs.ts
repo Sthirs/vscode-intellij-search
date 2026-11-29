@@ -24,9 +24,11 @@ export function buildSearchArgs(q: RipgrepQuery, ctx: RipgrepContext): string[] 
   args.push(q.caseSensitive ? '--case-sensitive' : '--ignore-case');
   if (!q.regex) args.push('--fixed-strings');
   if (q.wholeWord) args.push('--word-regexp');
-  if (q.query.includes('\n')) args.push('--multiline');
-  args.push(...commonFilterArgs(ctx));
+  if (q.query.includes('\n') || (q.regex && /\\n/.test(q.query))) args.push('--multiline');
+  if (q.regex) args.push('--crlf');
+  // Mask globs first: for ripgrep the last matching glob wins, so settings exclusions must come after.
   for (const glob of parseFileMask(q.mask)) args.push('-g', glob);
+  args.push(...commonFilterArgs(ctx));
   if (ctx.maxDepth !== undefined) args.push('--max-depth', String(ctx.maxDepth));
   args.push('-e', q.query, '--', ...ctx.paths);
   return args;
@@ -48,13 +50,11 @@ function commonFilterArgs(ctx: RipgrepContext): string[] {
 }
 
 /** Extract `true`-valued glob keys from a VS Code `files.exclude`-style object. */
+/** Later settings override earlier ones for the same glob (`search.exclude` over `files.exclude`). */
 export function excludeGlobsFromSettings(...settings: (Record<string, unknown> | undefined)[]): string[] {
-  const out = new Set<string>();
-  for (const setting of settings) {
-    if (!setting) continue;
-    for (const [glob, value] of Object.entries(setting)) {
-      if (value === true) out.add(glob);
-    }
-  }
-  return [...out];
+  const merged: Record<string, unknown> = {};
+  for (const setting of settings) Object.assign(merged, setting ?? {});
+  return Object.entries(merged)
+    .filter(([, value]) => value === true)
+    .map(([glob]) => glob);
 }

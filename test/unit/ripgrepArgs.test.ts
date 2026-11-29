@@ -28,6 +28,16 @@ describe('buildSearchArgs', () => {
     expect(buildSearchArgs(base, ctx)).not.toContain('--multiline');
   });
 
+  it('enables multiline for regexes with a \\n escape, but not for fixed strings', () => {
+    expect(buildSearchArgs({ ...base, regex: true, query: 'foo\\nbar' }, ctx)).toContain('--multiline');
+    expect(buildSearchArgs({ ...base, query: 'foo\\nbar' }, ctx)).not.toContain('--multiline');
+  });
+
+  it('uses CRLF-aware line anchors for regexes only', () => {
+    expect(buildSearchArgs({ ...base, regex: true }, ctx)).toContain('--crlf');
+    expect(buildSearchArgs(base, ctx)).not.toContain('--crlf');
+  });
+
   it('passes queries starting with a dash safely', () => {
     const args = buildSearchArgs({ ...base, query: '--help' }, ctx);
     expect(args[args.indexOf('-e') + 1]).toBe('--help');
@@ -35,7 +45,12 @@ describe('buildSearchArgs', () => {
 
   it('adds mask globs, excludes and .git exclusion', () => {
     const args = buildSearchArgs({ ...base, mask: '*.py, !*_test.py' }, { ...ctx, excludeGlobs: ['**/node_modules'] });
-    expect(pairs(args, '-g')).toEqual(['!.git/', '!**/node_modules', '*.py', '!*_test.py']);
+    expect(pairs(args, '-g')).toEqual(['*.py', '!*_test.py', '!.git/', '!**/node_modules']);
+  });
+
+  it('puts settings exclusions after mask globs so they win', () => {
+    const args = buildSearchArgs({ ...base, mask: '*.ts' }, { ...ctx, excludeGlobs: ['**/*.test.ts'] });
+    expect(pairs(args, '-g')).toEqual(['*.ts', '!.git/', '!**/*.test.ts']);
   });
 
   it('handles gitignore and depth', () => {
@@ -64,5 +79,9 @@ describe('excludeGlobsFromSettings', () => {
     expect(
       excludeGlobsFromSettings({ '**/.git': true, '**/x': false, '**/y': { when: '$(basename).ts' } }, { '**/.git': true, '**/z': true }, undefined),
     ).toEqual(['**/.git', '**/z']);
+  });
+
+  it('lets a later setting re-include a glob excluded by an earlier one', () => {
+    expect(excludeGlobsFromSettings({ '**/generated': true, '**/a': true }, { '**/generated': false })).toEqual(['**/a']);
   });
 });

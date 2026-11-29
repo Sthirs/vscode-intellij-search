@@ -6,7 +6,7 @@
 export function parseFileMask(mask: string | null | undefined): string[] {
   if (!mask) return [];
   const globs: string[] = [];
-  for (const rawPart of mask.split(/[,;]/)) {
+  for (const rawPart of splitMask(mask)) {
     let part = rawPart.trim();
     if (!part) continue;
     let negated = false;
@@ -19,6 +19,37 @@ export function parseFileMask(mask: string | null | undefined): string[] {
     globs.push(negated ? `!${part}` : part);
   }
   return globs;
+}
+
+/** Split on `,` / `;` outside `{…}` alternatives, `[…]` classes and backslash escapes. */
+function splitMask(mask: string): string[] {
+  const parts: string[] = [];
+  let current = '';
+  let braces = 0;
+  let inClass = false;
+  for (let i = 0; i < mask.length; i++) {
+    const ch = mask[i];
+    if (ch === '\\' && i + 1 < mask.length) {
+      current += ch + mask[++i];
+      continue;
+    }
+    if (inClass) {
+      if (ch === ']') inClass = false;
+    } else if (ch === '[') {
+      inClass = true;
+    } else if (ch === '{') {
+      braces++;
+    } else if (ch === '}' && braces > 0) {
+      braces--;
+    } else if ((ch === ',' || ch === ';') && braces === 0) {
+      parts.push(current);
+      current = '';
+      continue;
+    }
+    current += ch;
+  }
+  parts.push(current);
+  return parts;
 }
 
 /** Glob string usable by VS Code's native search `filesToInclude`. */
