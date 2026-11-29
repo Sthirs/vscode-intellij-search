@@ -1,14 +1,17 @@
 # IntelliJ Search for VS Code
 
-IntelliJ IDEA-style search popups for VS Code:
+IntelliJ IDEA-style search popups and Project view look for VS Code:
 
 | Shortcut | Popup | What it does |
 | --- | --- | --- |
 | `Ctrl+Shift+F` | **Find in Files** | Full-text search. The query field has toggles (clear, multi-line, `Cc` match case, `W` words, `.*` regex). Also: file mask, scopes (In Project / Module / Directory / Scope), live results with the match count, and a syntax-highlighted preview |
 | `Ctrl+Shift+P` | **Search Everywhere › Files** | Fuzzy search over files **and folders**. Enter opens a file. On a folder, Enter reveals and selects it in the Explorer |
+| `Alt+Shift+1` | **Select Opened File** | Reveals and selects the active file in the Explorer. Also a crosshair button in the Explorer's title bar |
 | `Ctrl+Shift+A` | Command Palette | Moved here, like IntelliJ's *Find Action*. `F1` still works too |
 
-On macOS the shortcuts use `Cmd`.
+On macOS the shortcuts use `Cmd` (except `Alt+Shift+1`).
+
+The extension also ships the **IntelliJ New UI** file icon theme: IntelliJ's folder, module and file-type icons for the Explorer. Select it with **Preferences: File Icon Theme**.
 
 ## Install
 
@@ -69,6 +72,11 @@ To find out what else uses a key, open **Preferences: Open Keyboard Shortcuts**,
 - **Project Files** respects `.gitignore`, `files.exclude` and `search.exclude`. **All Places** includes ignored files.
 - Icons come from your active file icon theme.
 
+## Explorer
+
+- **IntelliJ New UI icon theme** (**Preferences: File Icon Theme** → *IntelliJ New UI*): the workspace root gets IntelliJ's module icon, folders and common file types get IntelliJ's New UI icons, in light and dark variants. Icons are chosen by name, so IntelliJ's source/test roots and content-based icons (e.g. Kubernetes manifests) are not reproduced.
+- **Select Opened File** (`Alt+Shift+1`, or the crosshair button in the Explorer's title bar) expands the Explorer to the active file and selects it. On Linux and Windows, `Alt+Shift+1` replaces VS Code's *Move Editor into First Group*.
+
 ## Settings
 
 | Setting | Default | |
@@ -106,6 +114,10 @@ Repository secrets:
 | `MY_RELEASE_PLEASE_TOKEN` | yes | Token for release-please. A release made with `GITHUB_TOKEN` would not start the Release workflow. |
 
 Before you push, run the pre-commit checks locally with `prek run --all-files`.
+
+## Third-party icons
+
+The icons in `media/icon-theme/icons/` and `media/locate*.svg` come from [IntelliJ IDEA Community Edition](https://github.com/JetBrains/intellij-community) and are licensed under the Apache License 2.0. See [`NOTICE`](NOTICE). To refresh them, bump the commit in `scripts/fetch-intellij-icons.mjs` and run `node scripts/fetch-intellij-icons.mjs`.
 
 ## Development
 

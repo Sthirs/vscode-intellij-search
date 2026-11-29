@@ -1,6 +1,6 @@
 # IntelliJ Search — Specifications
 
-IntelliJ Search is a VS Code extension that brings IntelliJ IDEA's **Find in Files** and **Search Everywhere › Files** popups to VS Code. The extension host is **TypeScript** on Node; the popups are **Preact** apps rendered in webviews. Text search and file listing are done by **ripgrep**. The extension is packaged as a `.vsix` and distributed only as an asset of its GitHub releases.
+IntelliJ Search is a VS Code extension that brings IntelliJ IDEA's **Find in Files** and **Search Everywhere › Files** popups to VS Code, together with the look of IntelliJ's *Project* view for the Explorer: the IntelliJ New UI file icon theme and *Select Opened File*. The extension host is **TypeScript** on Node; the popups are **Preact** apps rendered in webviews. Text search and file listing are done by **ripgrep**. The extension is packaged as a `.vsix` and distributed only as an asset of its GitHub releases.
 
 ---
 
@@ -26,6 +26,7 @@ IntelliJ Search is a VS Code extension that brings IntelliJ IDEA's **Find in Fil
 18. [Continuous integration and releases](#18-continuous-integration-and-releases)
 19. [Non-functional requirements](#19-non-functional-requirements)
 20. [Limitations](#20-limitations)
+21. [Explorer](#21-explorer)
 
 ---
 
@@ -78,6 +79,7 @@ Only one popup is open at a time: opening one disposes the other.
 | --- | --- | --- |
 | `intellijSearch.findInFiles` | Find in Files (IntelliJ) | `Ctrl+Shift+F` (`Cmd+Shift+F`) |
 | `intellijSearch.searchEverywhere` | Search Everywhere: Files (IntelliJ) | `Ctrl+Shift+P` (`Cmd+Shift+P`) |
+| `intellijSearch.selectOpenedFile` | Select Opened File | `Alt+Shift+1` (also on macOS) |
 | `workbench.action.showCommands` (built-in) | Command Palette | `Ctrl+Shift+A` (`Cmd+Shift+A`), like IntelliJ's *Find Action*. `F1` keeps working. |
 
 - The extension activates when one of its commands runs (`activationEvents` is empty; VS Code derives them from `contributes.commands`).
@@ -307,7 +309,7 @@ All host ↔ webview messages are discriminated unions (`type` field) in `src/sh
   - `dist/webview/{findInFiles,searchEverywhere}.{js,css}` — the webview apps, IIFE, `target: es2022`, Preact automatic JSX.
 - `--production` cleans `dist/`, minifies and drops source maps.
 - `npm run package` builds for production and runs `vsce package --no-dependencies`. Runtime dependencies (Preact, Shiki) are bundled, so `node_modules` is not shipped.
-- `.vscodeignore` ships only `dist/`, `media/`, `package.json`, `README.md` and `LICENSE`.
+- `.vscodeignore` ships only `dist/`, `media/`, `package.json`, `README.md`, `LICENSE` and `NOTICE`.
 
 ## 17. Testing
 
@@ -343,3 +345,37 @@ Every user-facing feature has at least one integration test. The host exposes a 
 - VS Code has no API for floating windows, so each popup is an editor tab styled as a dialog ([ADR-0002](adr/0002-popups-as-webview-panels.md)).
 - Only `file://` workspace folders are searched; virtual and remote-only file systems are not.
 - Keybindings can conflict with other extensions (e.g. IntelliJ IDEA Keybindings binds `Ctrl+Shift+F`). VS Code does not let an extension win such a conflict; users fix it in their own keybindings (see the README).
+- *Select Opened File*'s `Alt+Shift+1` replaces VS Code's default for *View: Move Editor into First Group* on Linux and Windows (macOS uses `Ctrl+Cmd+1` for it).
+- The IntelliJ New UI icon theme chooses icons by name only: it cannot show IntelliJ's source, test, resources or excluded *roots* (which come from the project model) or content-based icons such as the Kubernetes plugin's.
+
+## 21. Explorer
+
+### 21.1 IntelliJ New UI icon theme
+
+- The extension contributes the file icon theme **IntelliJ New UI** (id `intellij-new-ui`, `media/icon-theme/intellij-new-ui.json`). It is opt-in: the user selects it under *Preferences › File Icon Theme* ([ADR-0010](adr/0010-intellij-icon-theme.md)).
+- The icons are IntelliJ IDEA's New UI SVGs from `JetBrains/intellij-community` (`platform/icons/src/expui/`, Apache License 2.0), vendored at a pinned commit by `scripts/fetch-intellij-icons.mjs`, which also generates the theme JSON. Each SVG starts with a comment naming its source; `NOTICE` carries the attribution.
+- Dark and high-contrast themes use the `_dark` variants; light themes use the light ones (the theme's `light` section). An icon without an upstream `_dark` variant uses the light one in both.
+- Icons do not change when a folder is expanded, like IntelliJ.
+
+| Item | Icon (`expui/…`) |
+| --- | --- |
+| Workspace folder (root) | `nodes/module` |
+| Folder | `nodes/folder` |
+| `.github` | `nodes/folderGithub` |
+| `node_modules` | `nodes/excludeRoot` |
+| Any other file | `fileTypes/text` |
+| `.gitignore`, `.dockerignore`, `.npmignore`, `.prettierignore`, `.eslintignore`, `.vscodeignore` | `fileTypes/ignored` |
+| `Dockerfile`, `Containerfile` · `Jenkinsfile` · `.editorconfig` | `fileTypes/docker` · `jenkins` · `editorConfig` |
+| `yaml`, `yml` · `json`, `jsonc`, `json5` · `md`, `markdown` · `xml` · `properties` · `toml` | `fileTypes/yaml` · `json` · `markdown` · `xml` · `properties` · `toml` |
+| `js`, `mjs`, `cjs`, `jsx` · `ts`, `mts`, `cts`, `tsx` · `html`, `htm` · `css` · `vue` · `graphql`, `gql` | `fileTypes/javaScript` · `typeScript` · `html` · `css` · `vue` · `graphql` |
+| `java` · `groovy` · `gradle`, `gradle.kts` · `c` · `cpp`, `cc`, `cxx`, `hpp` · `h` · `cs` | `fileTypes/java` · `groovy` · `gradle` · `c` · `cpp` · `h` · `Csharp` |
+| `sh`, `bash`, `zsh` · `sql` · `tf`, `tfvars` · `http`, `rest` · `patch`, `diff` · `ipynb` | `fileTypes/shell` · `sql` · `terraform` · `http` · `patch` · `jupyter` |
+| `txt`, `log` · `csv`, `tsv` · images · archives · fonts | `fileTypes/text` · `csv` · `image` · `archive` · `font` |
+
+- File names win over extensions, which win over language ids (`shellscript`, `dockerfile`, `javascript`, `typescript`, …), as in every VS Code icon theme. Search Everywhere shows the same icons when the theme is active ([§10](#10-file-icons)).
+
+### 21.2 Select Opened File
+
+- The command `intellijSearch.selectOpenedFile` (*Select Opened File*) reveals and selects the active editor's resource in the Explorer, expanding its folders, with `revealInExplorer`.
+- It is a button with IntelliJ's *locate* (crosshair) icon in the Explorer's title bar (`view/title`, `navigation` group, when `view == workbench.explorer.fileView`), and is bound to `Alt+Shift+1`.
+- The resource is the active text editor's document, otherwise the active tab's input: custom editors (e.g. images), notebooks, and the modified side of text and notebook diffs. With no such editor, the command does nothing.

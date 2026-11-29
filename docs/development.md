@@ -126,7 +126,7 @@ code --install-extension intellij-search-<version>.vsix --force
 `npm run package` makes a production build (minified, no source maps) and runs
 `vsce package --no-dependencies`. Runtime dependencies are bundled by esbuild, so the
 VSIX contains only what `.vscodeignore` allows: `dist/`, `media/`, `package.json`,
-`README.md` and `LICENSE`. `vsce` fails if `@types/vscode` is newer than
+`README.md`, `LICENSE` and `NOTICE`. `vsce` fails if `@types/vscode` is newer than
 `engines.vscode`.
 
 ## Releasing
@@ -178,7 +178,8 @@ test/
   ui/               vitest + jsdom webview tests
   integration/      @vscode/test-cli tests
   fixtures/workspace/  workspace opened by integration tests
-media/              extension icon
+media/              extension icon, Select Opened File icon, IntelliJ New UI icon theme
+scripts/            fetch-intellij-icons.mjs: vendors the icons and generates the theme
 docs/               specification, this guide, ADRs
 esbuild.mjs         bundles host and webviews
 ```

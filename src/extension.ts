@@ -73,6 +73,10 @@ export function activate(context: vscode.ExtensionContext): { __test: TestApi } 
         roots,
       );
     }),
+    vscode.commands.registerCommand('intellijSearch.selectOpenedFile', async () => {
+      const uri = activeResource();
+      if (uri) await deps.executeCommand('revealInExplorer', uri);
+    }),
     { dispose: () => ((deactivated = true), find?.dispose(), everywhere?.dispose()) },
   );
 
@@ -92,6 +96,22 @@ function selectedText(editor: vscode.TextEditor | undefined): string | undefined
   if (!editor || editor.selection.isEmpty) return undefined;
   const text = editor.document.getText(editor.selection);
   return text.includes('\n') || text.length > 500 ? undefined : text;
+}
+
+/** The resource of the active editor tab, including non-text editors (images, notebooks, diffs). */
+function activeResource(): vscode.Uri | undefined {
+  const editorUri = vscode.window.activeTextEditor?.document.uri;
+  if (editorUri && editorUri.scheme !== 'output') return editorUri;
+  const input = vscode.window.tabGroups.activeTabGroup.activeTab?.input;
+  if (
+    input instanceof vscode.TabInputText ||
+    input instanceof vscode.TabInputCustom ||
+    input instanceof vscode.TabInputNotebook
+  ) {
+    return input.uri;
+  }
+  if (input instanceof vscode.TabInputTextDiff || input instanceof vscode.TabInputNotebookDiff) return input.modified;
+  return undefined;
 }
 
 export function deactivate(): void {}

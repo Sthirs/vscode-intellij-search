@@ -1,0 +1,459 @@
+{
+  "hidesExplorerArrows": false,
+  "iconDefinitions": {
+    "folder": {
+      "iconPath": "./icons/folder_dark.svg"
+    },
+    "folder_light": {
+      "iconPath": "./icons/folder.svg"
+    },
+    "module": {
+      "iconPath": "./icons/module_dark.svg"
+    },
+    "module_light": {
+      "iconPath": "./icons/module.svg"
+    },
+    "folderGithub": {
+      "iconPath": "./icons/folderGithub_dark.svg"
+    },
+    "folderGithub_light": {
+      "iconPath": "./icons/folderGithub.svg"
+    },
+    "excludeRoot": {
+      "iconPath": "./icons/excludeRoot_dark.svg"
+    },
+    "excludeRoot_light": {
+      "iconPath": "./icons/excludeRoot.svg"
+    },
+    "text": {
+      "iconPath": "./icons/text_dark.svg"
+    },
+    "text_light": {
+      "iconPath": "./icons/text.svg"
+    },
+    "archive": {
+      "iconPath": "./icons/archive_dark.svg"
+    },
+    "archive_light": {
+      "iconPath": "./icons/archive.svg"
+    },
+    "c": {
+      "iconPath": "./icons/c_dark.svg"
+    },
+    "c_light": {
+      "iconPath": "./icons/c.svg"
+    },
+    "cpp": {
+      "iconPath": "./icons/cpp_dark.svg"
+    },
+    "cpp_light": {
+      "iconPath": "./icons/cpp.svg"
+    },
+    "csharp": {
+      "iconPath": "./icons/csharp_dark.svg"
+    },
+    "csharp_light": {
+      "iconPath": "./icons/csharp.svg"
+    },
+    "css": {
+      "iconPath": "./icons/css_dark.svg"
+    },
+    "css_light": {
+      "iconPath": "./icons/css.svg"
+    },
+    "csv": {
+      "iconPath": "./icons/csv_dark.svg"
+    },
+    "csv_light": {
+      "iconPath": "./icons/csv.svg"
+    },
+    "docker": {
+      "iconPath": "./icons/docker_dark.svg"
+    },
+    "docker_light": {
+      "iconPath": "./icons/docker.svg"
+    },
+    "editorConfig": {
+      "iconPath": "./icons/editorConfig_dark.svg"
+    },
+    "editorConfig_light": {
+      "iconPath": "./icons/editorConfig.svg"
+    },
+    "font": {
+      "iconPath": "./icons/font_dark.svg"
+    },
+    "font_light": {
+      "iconPath": "./icons/font.svg"
+    },
+    "gradle": {
+      "iconPath": "./icons/gradle_dark.svg"
+    },
+    "gradle_light": {
+      "iconPath": "./icons/gradle.svg"
+    },
+    "graphql": {
+      "iconPath": "./icons/graphql_dark.svg"
+    },
+    "graphql_light": {
+      "iconPath": "./icons/graphql.svg"
+    },
+    "groovy": {
+      "iconPath": "./icons/groovy_dark.svg"
+    },
+    "groovy_light": {
+      "iconPath": "./icons/groovy.svg"
+    },
+    "h": {
+      "iconPath": "./icons/h_dark.svg"
+    },
+    "h_light": {
+      "iconPath": "./icons/h.svg"
+    },
+    "html": {
+      "iconPath": "./icons/html_dark.svg"
+    },
+    "html_light": {
+      "iconPath": "./icons/html.svg"
+    },
+    "http": {
+      "iconPath": "./icons/http_dark.svg"
+    },
+    "http_light": {
+      "iconPath": "./icons/http.svg"
+    },
+    "ignored": {
+      "iconPath": "./icons/ignored_dark.svg"
+    },
+    "ignored_light": {
+      "iconPath": "./icons/ignored.svg"
+    },
+    "image": {
+      "iconPath": "./icons/image_dark.svg"
+    },
+    "image_light": {
+      "iconPath": "./icons/image.svg"
+    },
+    "java": {
+      "iconPath": "./icons/java_dark.svg"
+    },
+    "java_light": {
+      "iconPath": "./icons/java.svg"
+    },
+    "javaScript": {
+      "iconPath": "./icons/javaScript_dark.svg"
+    },
+    "javaScript_light": {
+      "iconPath": "./icons/javaScript.svg"
+    },
+    "jenkins": {
+      "iconPath": "./icons/jenkins_dark.svg"
+    },
+    "jenkins_light": {
+      "iconPath": "./icons/jenkins.svg"
+    },
+    "json": {
+      "iconPath": "./icons/json_dark.svg"
+    },
+    "json_light": {
+      "iconPath": "./icons/json.svg"
+    },
+    "jupyter": {
+      "iconPath": "./icons/jupyter_dark.svg"
+    },
+    "jupyter_light": {
+      "iconPath": "./icons/jupyter.svg"
+    },
+    "markdown": {
+      "iconPath": "./icons/markdown_dark.svg"
+    },
+    "markdown_light": {
+      "iconPath": "./icons/markdown.svg"
+    },
+    "patch": {
+      "iconPath": "./icons/patch_dark.svg"
+    },
+    "patch_light": {
+      "iconPath": "./icons/patch.svg"
+    },
+    "properties": {
+      "iconPath": "./icons/properties_dark.svg"
+    },
+    "properties_light": {
+      "iconPath": "./icons/properties.svg"
+    },
+    "shell": {
+      "iconPath": "./icons/shell_dark.svg"
+    },
+    "shell_light": {
+      "iconPath": "./icons/shell.svg"
+    },
+    "sql": {
+      "iconPath": "./icons/sql_dark.svg"
+    },
+    "sql_light": {
+      "iconPath": "./icons/sql.svg"
+    },
+    "terraform": {
+      "iconPath": "./icons/terraform_dark.svg"
+    },
+    "terraform_light": {
+      "iconPath": "./icons/terraform.svg"
+    },
+    "toml": {
+      "iconPath": "./icons/toml_dark.svg"
+    },
+    "toml_light": {
+      "iconPath": "./icons/toml.svg"
+    },
+    "typeScript": {
+      "iconPath": "./icons/typeScript_dark.svg"
+    },
+    "typeScript_light": {
+      "iconPath": "./icons/typeScript.svg"
+    },
+    "vue": {
+      "iconPath": "./icons/vue_dark.svg"
+    },
+    "vue_light": {
+      "iconPath": "./icons/vue.svg"
+    },
+    "xml": {
+      "iconPath": "./icons/xml_dark.svg"
+    },
+    "xml_light": {
+      "iconPath": "./icons/xml.svg"
+    },
+    "yaml": {
+      "iconPath": "./icons/yaml_dark.svg"
+    },
+    "yaml_light": {
+      "iconPath": "./icons/yaml.svg"
+    }
+  },
+  "file": "text",
+  "folder": "folder",
+  "folderExpanded": "folder",
+  "rootFolder": "module",
+  "rootFolderExpanded": "module",
+  "folderNames": {
+    ".github": "folderGithub",
+    "node_modules": "excludeRoot"
+  },
+  "folderNamesExpanded": {
+    ".github": "folderGithub",
+    "node_modules": "excludeRoot"
+  },
+  "fileExtensions": {
+    "zip": "archive",
+    "tar": "archive",
+    "gz": "archive",
+    "tgz": "archive",
+    "jar": "archive",
+    "7z": "archive",
+    "c": "c",
+    "cpp": "cpp",
+    "cc": "cpp",
+    "cxx": "cpp",
+    "hpp": "cpp",
+    "cs": "csharp",
+    "css": "css",
+    "csv": "csv",
+    "tsv": "csv",
+    "ttf": "font",
+    "otf": "font",
+    "woff": "font",
+    "woff2": "font",
+    "gradle": "gradle",
+    "gradle.kts": "gradle",
+    "graphql": "graphql",
+    "gql": "graphql",
+    "groovy": "groovy",
+    "h": "h",
+    "html": "html",
+    "htm": "html",
+    "http": "http",
+    "rest": "http",
+    "png": "image",
+    "jpg": "image",
+    "jpeg": "image",
+    "gif": "image",
+    "svg": "image",
+    "ico": "image",
+    "webp": "image",
+    "bmp": "image",
+    "java": "java",
+    "js": "javaScript",
+    "mjs": "javaScript",
+    "cjs": "javaScript",
+    "jsx": "javaScript",
+    "json": "json",
+    "jsonc": "json",
+    "json5": "json",
+    "ipynb": "jupyter",
+    "md": "markdown",
+    "markdown": "markdown",
+    "patch": "patch",
+    "diff": "patch",
+    "properties": "properties",
+    "sh": "shell",
+    "bash": "shell",
+    "zsh": "shell",
+    "sql": "sql",
+    "tf": "terraform",
+    "tfvars": "terraform",
+    "txt": "text",
+    "log": "text",
+    "toml": "toml",
+    "ts": "typeScript",
+    "mts": "typeScript",
+    "cts": "typeScript",
+    "tsx": "typeScript",
+    "vue": "vue",
+    "xml": "xml",
+    "yaml": "yaml",
+    "yml": "yaml"
+  },
+  "fileNames": {
+    "dockerfile": "docker",
+    "containerfile": "docker",
+    ".editorconfig": "editorConfig",
+    ".gitignore": "ignored",
+    ".dockerignore": "ignored",
+    ".npmignore": "ignored",
+    ".prettierignore": "ignored",
+    ".eslintignore": "ignored",
+    ".vscodeignore": "ignored",
+    "jenkinsfile": "jenkins"
+  },
+  "languageIds": {
+    "css": "css",
+    "dockerfile": "docker",
+    "html": "html",
+    "java": "java",
+    "javascript": "javaScript",
+    "javascriptreact": "javaScript",
+    "json": "json",
+    "jsonc": "json",
+    "markdown": "markdown",
+    "shellscript": "shell",
+    "sql": "sql",
+    "typescript": "typeScript",
+    "typescriptreact": "typeScript",
+    "xml": "xml",
+    "yaml": "yaml"
+  },
+  "light": {
+    "file": "text_light",
+    "folder": "folder_light",
+    "folderExpanded": "folder_light",
+    "rootFolder": "module_light",
+    "rootFolderExpanded": "module_light",
+    "folderNames": {
+      ".github": "folderGithub_light",
+      "node_modules": "excludeRoot_light"
+    },
+    "folderNamesExpanded": {
+      ".github": "folderGithub_light",
+      "node_modules": "excludeRoot_light"
+    },
+    "fileExtensions": {
+      "zip": "archive_light",
+      "tar": "archive_light",
+      "gz": "archive_light",
+      "tgz": "archive_light",
+      "jar": "archive_light",
+      "7z": "archive_light",
+      "c": "c_light",
+      "cpp": "cpp_light",
+      "cc": "cpp_light",
+      "cxx": "cpp_light",
+      "hpp": "cpp_light",
+      "cs": "csharp_light",
+      "css": "css_light",
+      "csv": "csv_light",
+      "tsv": "csv_light",
+      "ttf": "font_light",
+      "otf": "font_light",
+      "woff": "font_light",
+      "woff2": "font_light",
+      "gradle": "gradle_light",
+      "gradle.kts": "gradle_light",
+      "graphql": "graphql_light",
+      "gql": "graphql_light",
+      "groovy": "groovy_light",
+      "h": "h_light",
+      "html": "html_light",
+      "htm": "html_light",
+      "http": "http_light",
+      "rest": "http_light",
+      "png": "image_light",
+      "jpg": "image_light",
+      "jpeg": "image_light",
+      "gif": "image_light",
+      "svg": "image_light",
+      "ico": "image_light",
+      "webp": "image_light",
+      "bmp": "image_light",
+      "java": "java_light",
+      "js": "javaScript_light",
+      "mjs": "javaScript_light",
+      "cjs": "javaScript_light",
+      "jsx": "javaScript_light",
+      "json": "json_light",
+      "jsonc": "json_light",
+      "json5": "json_light",
+      "ipynb": "jupyter_light",
+      "md": "markdown_light",
+      "markdown": "markdown_light",
+      "patch": "patch_light",
+      "diff": "patch_light",
+      "properties": "properties_light",
+      "sh": "shell_light",
+      "bash": "shell_light",
+      "zsh": "shell_light",
+      "sql": "sql_light",
+      "tf": "terraform_light",
+      "tfvars": "terraform_light",
+      "txt": "text_light",
+      "log": "text_light",
+      "toml": "toml_light",
+      "ts": "typeScript_light",
+      "mts": "typeScript_light",
+      "cts": "typeScript_light",
+      "tsx": "typeScript_light",
+      "vue": "vue_light",
+      "xml": "xml_light",
+      "yaml": "yaml_light",
+      "yml": "yaml_light"
+    },
+    "fileNames": {
+      "dockerfile": "docker_light",
+      "containerfile": "docker_light",
+      ".editorconfig": "editorConfig_light",
+      ".gitignore": "ignored_light",
+      ".dockerignore": "ignored_light",
+      ".npmignore": "ignored_light",
+      ".prettierignore": "ignored_light",
+      ".eslintignore": "ignored_light",
+      ".vscodeignore": "ignored_light",
+      "jenkinsfile": "jenkins_light"
+    },
+    "languageIds": {
+      "css": "css_light",
+      "dockerfile": "docker_light",
+      "html": "html_light",
+      "java": "java_light",
+      "javascript": "javaScript_light",
+      "javascriptreact": "javaScript_light",
+      "json": "json_light",
+      "jsonc": "json_light",
+      "markdown": "markdown_light",
+      "shellscript": "shell_light",
+      "sql": "sql_light",
+      "typescript": "typeScript_light",
+      "typescriptreact": "typeScript_light",
+      "xml": "xml_light",
+      "yaml": "yaml_light"
+    }
+  }
+}
