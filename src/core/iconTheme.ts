@@ -99,6 +99,8 @@ export class IconThemeResolver {
       .filter((f) => f.src?.length)
       .map((f) => ({
         id: f.id,
+        // Font paths come from the installed icon theme's own JSON, relative to it.
+        // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal
         path: path.resolve(dir, f.src[0].path),
         format: f.src[0].format,
         weight: f.weight,
@@ -127,6 +129,8 @@ export class IconThemeResolver {
   definition(id: string): ResolvedIcon | undefined {
     const def = this.doc.iconDefinitions?.[id];
     if (!def) return undefined;
+    // Icon paths come from the installed icon theme's own JSON, relative to it.
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal
     if (def.iconPath) return { kind: 'svg', path: path.resolve(path.dirname(this.themeFile), def.iconPath) };
     if (def.fontCharacter) {
       const fontId = def.fontId ?? this.doc.fonts?.[0]?.id ?? '';

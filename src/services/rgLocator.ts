@@ -20,12 +20,16 @@ export function ripgrepCandidates(o: LocateOptions): string[] {
   const exe = platform === 'win32' ? 'rg.exe' : 'rg';
   const out: string[] = [];
   if (o.configured) out.push(o.configured);
+  // Candidates are built from vscode.env.appRoot, the user's own setting and PATH.
   for (const modules of ['node_modules.asar.unpacked', 'node_modules']) {
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal
     out.push(path.join(o.appRoot, modules, '@vscode', 'ripgrep', 'bin', exe));
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal
     out.push(path.join(o.appRoot, modules, '@vscode', 'ripgrep-universal', 'bin', `${platform}-${arch}`, exe));
   }
   const sep = platform === 'win32' ? ';' : ':';
   for (const dir of (o.envPath ?? process.env.PATH ?? '').split(sep)) {
+    // nosemgrep: javascript.lang.security.audit.path-traversal.path-join-resolve-traversal.path-join-resolve-traversal
     if (dir) out.push(path.join(dir, exe));
   }
   return out;

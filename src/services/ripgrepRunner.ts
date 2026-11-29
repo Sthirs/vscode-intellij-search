@@ -36,6 +36,8 @@ export function runTextSearch(
     let stderr = '';
     let finished = false;
 
+    // rgPath is the ripgrep binary found by locateRipgrep; args are an array and no shell is used.
+    // nosemgrep: javascript.lang.security.detect-child-process.detect-child-process
     const child = spawn(rgPath, buildSearchArgs(query, ctx), { stdio: ['ignore', 'pipe', 'pipe'] });
 
     const flush = () => {
@@ -111,6 +113,8 @@ export function cleanError(stderr: string): string {
 /** List files (relative paths) below `cwd` with `rg --files`. */
 export function listFiles(rgPath: string, cwd: string, ctx: Omit<RipgrepContext, 'paths'>, signal?: AbortSignal): Promise<string[]> {
   return new Promise((resolve, reject) => {
+    // rgPath is the ripgrep binary found by locateRipgrep; args are an array and no shell is used.
+    // nosemgrep: javascript.lang.security.detect-child-process.detect-child-process
     const child = spawn(rgPath, buildListFilesArgs({ ...ctx, paths: [] }), { cwd, stdio: ['ignore', 'pipe', 'ignore'] });
     const files: string[] = [];
     let rest = '';

@@ -15,7 +15,7 @@ export function mockApi<T>() {
 /** Simulate a message from the extension host. */
 export async function hostSend(data: unknown): Promise<void> {
   await act(async () => {
-    window.dispatchEvent(new MessageEvent('message', { data }));
+    window.dispatchEvent(new MessageEvent('message', { data, origin: window.location.origin }));
   });
 }
 

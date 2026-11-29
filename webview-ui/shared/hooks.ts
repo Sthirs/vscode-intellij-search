@@ -5,7 +5,11 @@ export function useHostMessages<T>(handler: (msg: T) => void): void {
   const ref = useRef(handler);
   ref.current = handler;
   useEffect(() => {
-    const listener = (e: MessageEvent) => ref.current(e.data as T);
+    const listener = (e: MessageEvent) => {
+      // The extension host posts from the webview's own origin; ignore anything else.
+      if (e.origin !== window.location.origin) return;
+      ref.current(e.data as T);
+    };
     window.addEventListener('message', listener);
     return () => window.removeEventListener('message', listener);
   }, []);

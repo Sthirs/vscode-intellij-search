@@ -4,6 +4,7 @@
   "schedule": ["before 6am on monday"],
   "prConcurrentLimit": 5,
   "rangeStrategy": "bump",
+  "minimumReleaseAge": "7 days",
   "lockFileMaintenance": {
     "enabled": true,
     "schedule": ["before 6am on monday"]
@@ -23,6 +24,7 @@
     {
       "description": "@types/node follows the Node version inside VS Code (see .nvmrc). Change it by hand when VS Code changes its Node major.",
       "matchPackageNames": ["@types/node"],
+      "minimumReleaseAge": "7 days",
       "matchUpdateTypes": ["major"],
       "enabled": false
     },
@@ -34,19 +36,23 @@
     },
     {
       "groupName": "vitest",
-      "matchPackageNames": ["vitest", "@vitest/**", "jsdom", "@testing-library/**"]
+      "matchPackageNames": ["vitest", "@vitest/**", "jsdom", "@testing-library/**"],
+      "minimumReleaseAge": "7 days"
     },
     {
       "groupName": "VS Code test tooling",
-      "matchPackageNames": ["@vscode/test-cli", "@vscode/test-electron", "mocha", "@types/mocha"]
+      "matchPackageNames": ["@vscode/test-cli", "@vscode/test-electron", "mocha", "@types/mocha"],
+      "minimumReleaseAge": "7 days"
     },
     {
       "groupName": "shiki",
-      "matchPackageNames": ["shiki", "@shikijs/**"]
+      "matchPackageNames": ["shiki", "@shikijs/**"],
+      "minimumReleaseAge": "7 days"
     },
     {
       "description": "Low-risk dev dependency updates merge automatically once CI passes.",
       "matchDepTypes": ["devDependencies"],
+      "minimumReleaseAge": "7 days",
       "matchUpdateTypes": ["minor", "patch"],
       "automerge": true
     },
@@ -60,6 +66,7 @@
     {
       "description": "@types/vscode and engines.vscode move together in one PR. A new minimum VS Code version drops older VS Code users, so a person approves it.",
       "matchPackageNames": ["@types/vscode"],
+      "minimumReleaseAge": "7 days",
       "groupName": "VS Code API",
       "automerge": false
     }
