@@ -156,18 +156,17 @@ export class PreviewHighlighter implements vscode.Disposable {
 async function readText(file: string): Promise<{ text: string; version: string }> {
   const open = vscode.workspace.textDocuments.find((d) => d.uri.scheme === 'file' && d.uri.fsPath === file);
   if (open) return { text: open.getText(), version: `doc${open.version}` };
-  const stat = await fs.stat(file);
-  if (stat.size > MAX_FILE_BYTES) {
-    const handle = await fs.open(file, 'r');
-    try {
-      const buf = Buffer.alloc(MAX_FILE_BYTES);
-      const { bytesRead } = await handle.read(buf, 0, MAX_FILE_BYTES, 0);
-      return { text: buf.subarray(0, bytesRead).toString('utf8'), version: `${stat.mtimeMs}` };
-    } finally {
-      await handle.close();
-    }
+  // One handle for both stat and read, so the size and mtime describe the bytes we read.
+  const handle = await fs.open(file, 'r');
+  try {
+    const stat = await handle.stat();
+    const size = Math.min(stat.size, MAX_FILE_BYTES);
+    const buf = Buffer.alloc(size);
+    const { bytesRead } = await handle.read(buf, 0, size, 0);
+    return { text: buf.subarray(0, bytesRead).toString('utf8'), version: `${stat.mtimeMs}` };
+  } finally {
+    await handle.close();
   }
-  return { text: await fs.readFile(file, 'utf8'), version: `${stat.mtimeMs}` };
 }
 
 /** The active VS Code color theme as a shiki theme, or dark-plus / light-plus. */
