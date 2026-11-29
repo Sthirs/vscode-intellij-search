@@ -2,7 +2,7 @@
   "name": "intellij-search",
   "displayName": "IntelliJ Search",
   "description": "IntelliJ IDEA-style Find in Files (Ctrl+Shift+F) and Search Everywhere (Ctrl+Shift+P) popups.",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "publisher": "sthirs",
   "license": "MIT",
   "repository": {
