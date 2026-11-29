@@ -16,7 +16,7 @@ suite('Activation', () => {
     const bindings: { command: string; key: string }[] = pkg.contributes.keybindings;
     const find = (command: string) => bindings.find((b) => b.command === command)?.key;
     assert.strictEqual(find('intellijSearch.findInFiles'), 'ctrl+shift+f');
-    assert.strictEqual(find('intellijSearch.searchEverywhere'), 'ctrl+shift+p');
+    assert.strictEqual(find('intellijSearch.searchEverywhere'), 'ctrl+shift+n');
     assert.strictEqual(find('workbench.action.showCommands'), 'ctrl+shift+a');
   });
 

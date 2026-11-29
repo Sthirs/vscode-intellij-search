@@ -65,7 +65,7 @@ not change.
 - New persisted fields need a default in `src/shared/defaults.ts`.
 - Popups close when they lose focus. To inspect one in the webview developer tools,
   pin it first or set `intellijSearch.closeOnFocusLoss` to `false`.
-- Another extension may own `Ctrl+Shift+F` / `Ctrl+Shift+P`. The Extension Development
+- Another extension may own `Ctrl+Shift+F` / `Ctrl+Shift+N`. The Extension Development
   Host loads your other extensions too; use **Preferences: Open Keyboard Shortcuts**
   → **Record Keys** to check, or start it with `--disable-extensions`.
 

@@ -78,9 +78,9 @@ Only one popup is open at a time: opening one disposes the other.
 | Command | Title | Default key (macOS) |
 | --- | --- | --- |
 | `intellijSearch.findInFiles` | Find in Files (IntelliJ) | `Ctrl+Shift+F` (`Cmd+Shift+F`) |
-| `intellijSearch.searchEverywhere` | Search Everywhere: Files (IntelliJ) | `Ctrl+Shift+P` (`Cmd+Shift+P`) |
+| `intellijSearch.searchEverywhere` | Search Everywhere: Files (IntelliJ) | `Ctrl+Shift+N` (`Cmd+Shift+O`), like IntelliJ's *Go to File*. Replaces VS Code's *New Window* binding. |
 | `intellijSearch.selectOpenedFile` | Select Opened File | `Alt+Shift+1` (also on macOS) |
-| `workbench.action.showCommands` (built-in) | Command Palette | `Ctrl+Shift+A` (`Cmd+Shift+A`), like IntelliJ's *Find Action*. `F1` keeps working. |
+| `workbench.action.showCommands` (built-in) | Command Palette | `Ctrl+Shift+A` (`Cmd+Shift+A`), like IntelliJ's *Find Action*. `Ctrl+Shift+P` (`Cmd+Shift+P`) and `F1` keep working. |
 
 - The extension activates when one of its commands runs (`activationEvents` is empty; VS Code derives them from `contributes.commands`).
 - Running a command while its popup is already open reveals the existing popup and focuses its input instead of creating a new one.
@@ -192,6 +192,16 @@ While an index is being built for the first time, the popup shows an *indexing* 
 | Open in right split | `Shift+Enter`, split icon | As above, in the column beside the active one. |
 | Reveal folder | `Enter` on a folder | Closes the popup and runs `revealInExplorer` on the folder. |
 
+### 6.5 Size
+
+- By default the popup is as wide as the editor area allows (`100vw − 32px`) and `min(720px, 100vh − 14vh − 16px)` tall.
+- The left, right and bottom edges, and the bottom corners, are resize handles. The popup stays horizontally centered and anchored at its top, so dragging a side edge grows or shrinks both sides and the edge follows the pointer.
+- The bottom-right corner is a focusable *Resize popup* button: `←/→` change the width and `↑/↓` the height by 20 px (100 px with `Shift`).
+- The size is clamped between 400 × 200 px and the viewport (16 px margin to the sides and the bottom).
+- Double-clicking a handle restores the default size.
+- The size set by resizing is persisted ([§12](#12-persisted-state)); the default size is stored as `null`.
+- The directory column is middle-truncated to a character budget derived from the popup width.
+
 ## 7. Matching and ranking
 
 Search Everywhere matching is modelled on IntelliJ's *Goto File* (`MinusculeMatcher` with a leading `*`). It lives in `src/core/fuzzyMatcher.ts` and `src/core/ranker.ts`.
@@ -265,7 +275,7 @@ Stored in the workspace `Memento` (`context.workspaceState`), so it is per works
 | Key | Contents |
 | --- | --- |
 | `intellijSearch.find.state` | Find in Files options (query, toggles, mask, scope), mask history, directory history, multi-line input, *open in new tab*, pinned. |
-| `intellijSearch.everywhere.state` | Search Everywhere query, *All Places* flag, pinned. |
+| `intellijSearch.everywhere.state` | Search Everywhere query, *All Places* flag, pinned, popup size (`null` = default). |
 | `intellijSearch.recentFiles` | MRU: up to 50 absolute `/`-separated paths of `file://` editors, most recent first. |
 
 - Webviews save their state 300 ms after the last change.

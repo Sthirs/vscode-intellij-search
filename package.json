@@ -1,7 +1,7 @@
 {
   "name": "intellij-search",
   "displayName": "IntelliJ Search",
-  "description": "IntelliJ IDEA-style Find in Files (Ctrl+Shift+F) and Search Everywhere (Ctrl+Shift+P) popups, the IntelliJ New UI file icon theme and Select Opened File for the Explorer.",
+  "description": "IntelliJ IDEA-style Find in Files (Ctrl+Shift+F) and Search Everywhere (Ctrl+Shift+N) popups, the IntelliJ New UI file icon theme and Select Opened File for the Explorer.",
   "version": "0.1.0",
   "publisher": "sthirs",
   "license": "MIT",
@@ -50,8 +50,8 @@
       },
       {
         "command": "intellijSearch.searchEverywhere",
-        "key": "ctrl+shift+p",
-        "mac": "cmd+shift+p"
+        "key": "ctrl+shift+n",
+        "mac": "cmd+shift+o"
       },
       {
         "command": "workbench.action.showCommands",

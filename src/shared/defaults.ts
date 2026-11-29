@@ -12,7 +12,7 @@ export function defaultFindState(): FindUiState {
 }
 
 export function defaultSearchEverywhereState(): SearchEverywhereState {
-  return { query: '', everywhere: false, pinned: false };
+  return { query: '', everywhere: false, pinned: false, size: null };
 }
 
 /** Push `value` to the front of a history list (deduplicated, bounded). */

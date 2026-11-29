@@ -38,7 +38,7 @@ export function activate(context: vscode.ExtensionContext): { __test: TestApi } 
   let popupGeneration = 0;
   let deactivated = false;
 
-  // Warm the project index in the background so the first Ctrl+Shift+P is instant.
+  // Warm the project index in the background so the first Ctrl+Shift+N is instant.
   if (vscode.workspace.workspaceFolders?.length) {
     setTimeout(() => void index.getIndex(false).catch(() => undefined), 1500);
   }

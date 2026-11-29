@@ -5,11 +5,11 @@ IntelliJ IDEA-style search popups and Project view look for VS Code:
 | Shortcut | Popup | What it does |
 | --- | --- | --- |
 | `Ctrl+Shift+F` | **Find in Files** | Full-text search. The query field has toggles (clear, multi-line, `Cc` match case, `W` words, `.*` regex). Also: file mask, scopes (In Project / Module / Directory / Scope), live results with the match count, and a syntax-highlighted preview |
-| `Ctrl+Shift+P` | **Search Everywhere › Files** | Fuzzy search over files **and folders**. Enter opens a file. On a folder, Enter reveals and selects it in the Explorer |
+| `Ctrl+Shift+N` | **Search Everywhere › Files** | Fuzzy search over files **and folders**, like IntelliJ's *Go to File*. Enter opens a file. On a folder, Enter reveals and selects it in the Explorer |
 | `Alt+Shift+1` | **Select Opened File** | Reveals and selects the active file in the Explorer. Also a crosshair button in the Explorer's title bar |
-| `Ctrl+Shift+A` | Command Palette | Moved here, like IntelliJ's *Find Action*. `F1` still works too |
+| `Ctrl+Shift+A` | Command Palette | Also here, like IntelliJ's *Find Action*. `Ctrl+Shift+P` and `F1` still work too |
 
-On macOS the shortcuts use `Cmd` (except `Alt+Shift+1`).
+On macOS the shortcuts use `Cmd` (except `Alt+Shift+1`); Search Everywhere is `Cmd+Shift+O`, as in IntelliJ.
 
 The extension also ships the **IntelliJ New UI** file icon theme: IntelliJ's folder, module and file-type icons for the Explorer. Select it with **Preferences: File Icon Theme**.
 
@@ -31,7 +31,7 @@ To update, run `npm run package` again and reinstall with `--force`. To remove i
 
 ### Keybinding conflicts
 
-If a shortcut still opens VS Code's own search or Command Palette, another extension or a user keybinding is binding the same key. A common one is the **IntelliJ IDEA Keybindings** extension (`k--kato.intellij-idea-keybindings`), which binds `Ctrl+Shift+F` to the native search. VS Code doesn't let either extension decide which binding wins.
+If a shortcut still opens VS Code's own search or a new window, another extension or a user keybinding is binding the same key. A common one is the **IntelliJ IDEA Keybindings** extension (`k--kato.intellij-idea-keybindings`), which binds `Ctrl+Shift+F` to the native search. VS Code doesn't let either extension decide which binding wins.
 
 Your user keybindings always win, so add the bindings there. Open **Preferences: Open Keyboard Shortcuts (JSON)** and add:
 
@@ -43,8 +43,8 @@ Your user keybindings always win, so add the bindings there. Open **Preferences:
     // keeps the keymap's "Find in Folder" when a folder is focused in the Explorer
     "when": "!explorerResourceIsFolder || !filesExplorerFocus"
   },
-  // only needed if Ctrl+Shift+P still opens the Command Palette:
-  { "key": "ctrl+shift+p", "command": "intellijSearch.searchEverywhere" }
+  // only needed if Ctrl+Shift+N still opens a new window:
+  { "key": "ctrl+shift+n", "command": "intellijSearch.searchEverywhere" }
 ]
 ```
 
@@ -71,6 +71,7 @@ To find out what else uses a key, open **Preferences: Open Keyboard Shortcuts**,
 - `Shift+Enter` (or the split icon) opens the file in the right split.
 - **Project Files** respects `.gitignore`, `files.exclude` and `search.exclude`. **All Places** includes ignored files.
 - Icons come from your active file icon theme.
+- The popup opens at full width. Drag its side or bottom edges to resize it; the size is remembered. Double-click an edge to go back to full width.
 
 ## Explorer
 
