@@ -99,6 +99,8 @@ const temp = mkdtempSync(join(tmpdir(), 'intellij-search-shots-'));
 const demoRoot = join(tmpdir(), 'intellij-search-demo');
 try {
   rmSync(demoRoot, { recursive: true, force: true });
+  // Not recursive: fails if anyone re-created the predictable path in between.
+  mkdirSync(demoRoot, { mode: 0o700 });
   const workspace = join(demoRoot, 'inventory-service');
   const userData = join(temp, 'user-data');
   const extensions = join(temp, 'extensions');
@@ -116,7 +118,7 @@ try {
   const install = spawnSync(
     cli,
     [...cliArgs, `--user-data-dir=${userData}`, `--extensions-dir=${extensions}`, '--install-extension', vsix],
-    { stdio: 'inherit', shell: process.platform === 'win32' },
+    { stdio: 'inherit' },
   );
   if (install.status !== 0) throw new Error(`Installing ${vsix} failed`);
 

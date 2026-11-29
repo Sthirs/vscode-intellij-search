@@ -273,6 +273,8 @@ export function writeDemoWorkspace(root) {
   for (const [file, lines] of Object.entries(FILES)) {
     const target = join(root, file);
     mkdirSync(dirname(target), { recursive: true });
+    // run.mjs keeps `root` at a stable tmp path on purpose (it shows in the screenshots) and creates it 0700.
+    // codeql[js/insecure-temporary-file]
     writeFileSync(target, `${lines.join('\n')}\n`);
   }
 }

@@ -119,8 +119,11 @@ const FOLDER_NAMES = { folderGithub: ['.github'], excludeRoot: ['node_modules'] 
 async function download(upstream) {
   const res = await fetch(`${BASE}/${upstream}.svg`);
   if (!res.ok) throw new Error(`${upstream}.svg: HTTP ${res.status}`);
+  const svg = (await res.text()).trim();
+  // The icons ship in the VSIX: refuse anything that is not a plain SVG.
+  if (!/<svg[\s>]/i.test(svg) || /<script|\son\w+\s*=/i.test(svg)) throw new Error(`${upstream}.svg: unexpected content`);
   const source = `<!-- From JetBrains/intellij-community@${COMMIT.slice(0, 10)}:platform/icons/src/expui/${upstream}.svg (Apache License 2.0, see NOTICE). -->`;
-  return `${source}\n${(await res.text()).trim()}\n`;
+  return `${source}\n${svg}\n`;
 }
 
 /** Downloads the light and dark variant; falls back to the light one when there is no `_dark`. */
@@ -132,7 +135,10 @@ async function fetchPair(id, upstream, dir) {
   } catch {
     console.warn(`no dark variant for ${upstream}, using the light one`);
   }
+  // Downloading these SVGs from the pinned upstream commit is this script's purpose; download() validates them.
+  // codeql[js/http-to-file-access]
   await writeFile(join(dir, `${id}.svg`), light);
+  // codeql[js/http-to-file-access]
   await writeFile(join(dir, `${id}_dark.svg`), dark);
 }
 
