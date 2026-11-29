@@ -1,0 +1,4 @@
+{"type":"begin","data":{"path":{"text":"ml.txt"}}}
+{"type":"match","data":{"path":{"text":"ml.txt"},"lines":{"text":"start foo\nbar end\n"},"line_number":1,"absolute_offset":0,"submatches":[{"match":{"text":"foo\nbar"},"start":6,"end":13}]}}
+{"type":"end","data":{"path":{"text":"ml.txt"},"binary_offset":null,"stats":{"elapsed":{"secs":0,"nanos":23928,"human":"0.000024s"},"searches":1,"searches_with_match":1,"bytes_searched":18,"bytes_printed":242,"matched_lines":2,"matches":1}}}
+{"data":{"elapsed_total":{"human":"0.000930s","nanos":930418,"secs":0},"stats":{"bytes_printed":242,"bytes_searched":18,"elapsed":{"human":"0.000024s","nanos":23928,"secs":0},"matched_lines":2,"matches":1,"searches":1,"searches_with_match":1}},"type":"summary"}

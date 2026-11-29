@@ -1,0 +1,82 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "extends": ["config:recommended", ":semanticCommits"],
+  "schedule": ["before 6am on monday"],
+  "prConcurrentLimit": 5,
+  "rangeStrategy": "bump",
+  "minimumReleaseAge": "7 days",
+  "lockFileMaintenance": {
+    "enabled": true,
+    "schedule": ["before 6am on monday"]
+  },
+  "customManagers": [
+    {
+      "customType": "regex",
+      "description": "Keep engines.vscode equal to @types/vscode, so the extension always targets the newest VS Code API.",
+      "managerFilePatterns": ["/^package\\.json$/"],
+      "matchStrings": ["\"vscode\":\\s*\"\\^(?<currentValue>\\d+\\.\\d+\\.\\d+)\""],
+      "depNameTemplate": "@types/vscode",
+      "datasourceTemplate": "npm",
+      "depTypeTemplate": "engines"
+    }
+  ],
+  "packageRules": [
+    {
+      "description": "@types/node follows the Node version inside VS Code (see .nvmrc). Change it by hand when VS Code changes its Node major.",
+      "matchPackageNames": ["@types/node"],
+      "minimumReleaseAge": "7 days",
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "description": "Node in .nvmrc follows VS Code's Node too.",
+      "matchManagers": ["nvm"],
+      "matchUpdateTypes": ["major"],
+      "enabled": false
+    },
+    {
+      "groupName": "vitest",
+      "matchPackageNames": ["vitest", "@vitest/**", "jsdom", "@testing-library/**"],
+      "minimumReleaseAge": "7 days"
+    },
+    {
+      "groupName": "VS Code test tooling",
+      "matchPackageNames": ["@vscode/test-cli", "@vscode/test-electron", "mocha", "@types/mocha"],
+      "minimumReleaseAge": "7 days"
+    },
+    {
+      "groupName": "shiki",
+      "matchPackageNames": ["shiki", "@shikijs/**"],
+      "minimumReleaseAge": "7 days"
+    },
+    {
+      "description": "Low-risk dev dependency updates merge automatically once CI passes.",
+      "matchDepTypes": ["devDependencies"],
+      "minimumReleaseAge": "7 days",
+      "matchUpdateTypes": ["minor", "patch"],
+      "automerge": true
+    },
+    {
+      "description": "Keep GitHub Actions updates together.",
+      "matchManagers": ["github-actions"],
+      "groupName": "GitHub Actions",
+      "automerge": true,
+      "matchUpdateTypes": ["minor", "patch", "digest"]
+    },
+    {
+      "description": "@types/vscode and engines.vscode move together in one PR. A new minimum VS Code version drops older VS Code users, so a person approves it.",
+      "matchPackageNames": ["@types/vscode"],
+      "minimumReleaseAge": "7 days",
+      "groupName": "VS Code API",
+      "automerge": false
+    },
+    {
+      "description": "The custom manager updates engines.vscode together with @types/vscode; disable the native npm engines.vscode dependency so it never gets a PR of its own.",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["engines"],
+      "matchDepNames": ["vscode"],
+      "minimumReleaseAge": "7 days",
+      "enabled": false
+    }
+  ]
+}

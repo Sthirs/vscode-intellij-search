@@ -1,0 +1,109 @@
+{
+  "name": "intellij-search",
+  "displayName": "IntelliJ Search",
+  "description": "IntelliJ IDEA-style Find in Files (Ctrl+Shift+F) and Search Everywhere (Ctrl+Shift+P) popups.",
+  "version": "0.1.0",
+  "publisher": "sthirs",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Sthirs/vscode-intellij-search.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Sthirs/vscode-intellij-search/issues"
+  },
+  "engines": {
+    "vscode": "^1.146.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "main": "./dist/extension.js",
+  "activationEvents": [],
+  "contributes": {
+    "commands": [
+      {
+        "command": "intellijSearch.findInFiles",
+        "title": "Find in Files (IntelliJ)",
+        "category": "IntelliJ Search"
+      },
+      {
+        "command": "intellijSearch.searchEverywhere",
+        "title": "Search Everywhere: Files (IntelliJ)",
+        "category": "IntelliJ Search"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "intellijSearch.findInFiles",
+        "key": "ctrl+shift+f",
+        "mac": "cmd+shift+f"
+      },
+      {
+        "command": "intellijSearch.searchEverywhere",
+        "key": "ctrl+shift+p",
+        "mac": "cmd+shift+p"
+      },
+      {
+        "command": "workbench.action.showCommands",
+        "key": "ctrl+shift+a",
+        "mac": "cmd+shift+a"
+      }
+    ],
+    "configuration": {
+      "title": "IntelliJ Search",
+      "properties": {
+        "intellijSearch.maxResults": {
+          "type": "number",
+          "default": 2000,
+          "minimum": 1,
+          "description": "Maximum number of matches collected by Find in Files."
+        },
+        "intellijSearch.ripgrepPath": {
+          "type": "string",
+          "default": "",
+          "description": "Path to a ripgrep binary. Empty = use the one bundled with VS Code, then `rg` on PATH."
+        },
+        "intellijSearch.respectGitignore": {
+          "type": "boolean",
+          "default": true,
+          "description": "Skip files ignored by .gitignore in both popups."
+        },
+        "intellijSearch.closeOnFocusLoss": {
+          "type": "boolean",
+          "default": true,
+          "description": "Close the popup when it loses focus (unless pinned)."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node esbuild.mjs",
+    "watch": "node esbuild.mjs --watch",
+    "typecheck": "tsc --noEmit -p . && tsc --noEmit -p webview-ui",
+    "test:unit": "vitest run --project unit",
+    "test:ui": "vitest run --project ui",
+    "pretest:integration": "npm run build && tsc -p test/integration",
+    "test:integration": "vscode-test",
+    "test": "npm run typecheck && npm run test:unit && npm run test:ui && npm run test:integration",
+    "package": "npm run build -- --production && vsce package --no-dependencies"
+  },
+  "devDependencies": {
+    "@testing-library/preact": "^3.2.6",
+    "@types/mocha": "^10.0.10",
+    "@types/node": "^24.19.4",
+    "@types/vscode": "^1.146.0",
+    "@vscode/test-cli": "^0.0.15",
+    "@vscode/test-electron": "^3.1.0",
+    "@vscode/vsce": "^4.1.1",
+    "esbuild": "^0.28.2",
+    "jsdom": "^31.0.1",
+    "mocha": "^12.0.3",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  },
+  "dependencies": {
+    "preact": "^11.2.0",
+    "shiki": "^4.6.0"
+  }
+}

@@ -1,0 +1,48 @@
+@import '../shared/base.css';
+
+.backdrop { padding-top: 14vh; }
+.dialog.se {
+  width: min(720px, calc(100vw - 32px));
+  height: min(720px, calc(100vh - 14vh - 16px));
+}
+.spacer { flex: 1; }
+
+.se-header { display: flex; align-items: center; gap: 6px; padding: 8px 10px 0 12px; }
+.tabs { display: flex; gap: 2px; }
+.tab {
+  background: none;
+  border: none;
+  border-radius: 4px;
+  padding: 4px 9px;
+  cursor: pointer;
+}
+.tab[aria-selected='true'] {
+  background: var(--ij-tab-sel-bg);
+  outline: 1px solid var(--ij-focus);
+  outline-offset: -1px;
+}
+.scope-select { flex: none; max-width: none; }
+.scope-select select { background: transparent; border-color: transparent; }
+
+.se-results { flex: 1; padding: 2px 0; }
+.se-results .row { gap: 6px; }
+.item-icon { width: 16px; height: 16px; flex: none; display: inline-flex; align-items: center; justify-content: center; }
+img.item-icon { object-fit: contain; }
+.font-icon { font-size: 150%; line-height: 1; overflow: visible; -webkit-font-smoothing: antialiased; }
+.item-name { flex: none; white-space: pre; }
+.item-dir { flex: 0 1 auto; white-space: pre; }
+.item-folder { flex: none; padding-left: 8px; }
+.split-button { visibility: hidden; }
+.row:hover .split-button, .row.selected .split-button { visibility: visible; }
+.row.selected .muted { color: inherit; opacity: 0.8; }
+
+.se-footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 12px 6px;
+  font-size: 12px;
+  border-top: 1px solid var(--ij-border);
+  min-height: 26px;
+}
+.footer-path { flex: 1; }

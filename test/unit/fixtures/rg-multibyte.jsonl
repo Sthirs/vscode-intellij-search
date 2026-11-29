@@ -1,0 +1,7 @@
+{"type":"begin","data":{"path":{"text":"bin.txt"}}}
+{"type":"match","data":{"path":{"text":"bin.txt"},"lines":{"bytes":"YmFkIP/+IG5lZWRsZQo="},"line_number":1,"absolute_offset":0,"submatches":[{"match":{"text":"needle"},"start":7,"end":13}]}}
+{"type":"end","data":{"path":{"text":"bin.txt"},"binary_offset":null,"stats":{"elapsed":{"secs":0,"nanos":85165,"human":"0.000085s"},"searches":1,"searches_with_match":1,"bytes_searched":14,"bytes_printed":243,"matched_lines":1,"matches":1}}}
+{"type":"begin","data":{"path":{"text":"multi.txt"}}}
+{"type":"match","data":{"path":{"text":"multi.txt"},"lines":{"text":"héllo wörld 🎉 needle and needle\n"},"line_number":1,"absolute_offset":0,"submatches":[{"match":{"text":"needle"},"start":19,"end":25},{"match":{"text":"needle"},"start":30,"end":36}]}}
+{"type":"end","data":{"path":{"text":"multi.txt"},"binary_offset":null,"stats":{"elapsed":{"secs":0,"nanos":61420,"human":"0.000061s"},"searches":1,"searches_with_match":1,"bytes_searched":48,"bytes_printed":313,"matched_lines":1,"matches":2}}}
+{"data":{"elapsed_total":{"human":"0.003914s","nanos":3914286,"secs":0},"stats":{"bytes_printed":556,"bytes_searched":62,"elapsed":{"human":"0.000147s","nanos":146585,"secs":0},"matched_lines":2,"matches":3,"searches":2,"searches_with_match":2}},"type":"summary"}

@@ -1,0 +1,7 @@
+{
+  "default": true,
+  // Long lines are fine in prose and tables.
+  "MD013": false,
+  // CLAUDE.md is a single `@AGENTS.md` import, not a document with a heading.
+  "MD041": false
+}

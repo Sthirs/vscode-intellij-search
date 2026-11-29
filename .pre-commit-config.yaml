@@ -1,0 +1,39 @@
+# Run by the repo-commons pre-commit check with prek. Locally: `prek run --all-files`.
+repos:
+  - repo: builtin
+    hooks:
+      - id: trailing-whitespace
+      - id: check-added-large-files
+      - id: check-case-conflict
+      - id: end-of-file-fixer
+      - id: fix-byte-order-marker
+      - id: check-json
+      - id: check-yaml
+      - id: mixed-line-ending
+      - id: check-symlinks
+      - id: check-merge-conflict
+      - id: detect-private-key
+      - id: check-executables-have-shebangs
+  - repo: https://github.com/gitleaks/gitleaks
+    rev: 83d9cd684c87d95d656c1458ef04895a7f1cbd8e # frozen: v8.30.1
+    hooks:
+      - id: gitleaks
+  - repo: https://github.com/codespell-project/codespell
+    rev: 57b21406f092110c18776e39b0bda50d37c945c8 # frozen: v2.4.3
+    hooks:
+      - id: codespell
+        exclude: package-lock\.json$|^test/(fixtures|unit/fixtures)/
+  - repo: https://github.com/kjanat/actionlint
+    rev: 220b76cfa568e00ed8b3c476898f849a722b88e2 # frozen: v1.17.1
+    hooks:
+      - id: actionlint
+  - repo: https://github.com/DavidAnson/markdownlint-cli2
+    rev: c01a1853c19b175aee6a09f24e2ad9b748c485ad # frozen: v0.24.1
+    hooks:
+      - id: markdownlint-cli2
+        exclude: CHANGELOG\.md$|^test/fixtures/
+  - repo: https://github.com/renovatebot/pre-commit-hooks
+    rev: a06c5ef4a1ff63cd99ad6bf6f14ca330d397e26d # frozen: 44.257.3
+    hooks:
+      - id: renovate-config-validator
+        args: [--strict]

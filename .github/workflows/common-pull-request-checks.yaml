@@ -1,0 +1,15 @@
+name: Common Pull Request Checks
+
+on:
+  pull_request:
+    # `edited` re-runs the PR title check when the title changes.
+    types: [opened, synchronize, reopened, edited]
+    branches:
+      - "*"
+
+permissions: write-all
+
+jobs:
+  common-pull-request-checks:
+    uses: neteye-platform/repo-commons/.github/workflows/common-pull-request-checks.yaml@59ee891cb06fcadaabfcd670f41f62a77c0ef947 # main
+    secrets: inherit
