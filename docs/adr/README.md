@@ -33,4 +33,4 @@ Legend: 🟢 accepted · 🟡 proposed · 🔴 rejected · ⚪ superseded
 | [0007](0007-testing-strategy.md) | Testing strategy | 🟢 accepted |
 | [0008](0008-supported-versions.md) | Support only the newest VS Code | 🟢 accepted |
 | [0009](0009-ci-release-and-versioning.md) | CI, releases and versioning | 🟢 accepted |
-| [0010](0010-intellij-icon-theme.md) | IntelliJ New UI file icon theme from JetBrains' Apache-2.0 icons | 🟡 proposed |
+| [0010](0010-intellij-icon-theme.md) | IntelliJ New UI file icon theme from JetBrains' Apache-2.0 icons | 🟢 accepted |

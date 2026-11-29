@@ -1,6 +1,6 @@
 # ADR-0010: IntelliJ New UI file icon theme from JetBrains' Apache-2.0 icons
 
-- **Status:** 🟡 proposed
+- **Status:** 🟢 accepted
 - **Date:** 2026-11-29
 - **Deciders:** IntelliJ Search maintainers
 
