@@ -134,7 +134,8 @@ VSIX contains only what `.vscodeignore` allows: `dist/`, `media/`, `package.json
 See [ADR-0009](adr/0009-ci-release-and-versioning.md) and the README's *Releasing*
 section. In short: merge Conventional Commit PRs to `main`; Release Please keeps a
 release PR up to date; merging it tags the release, and the **Release** workflow
-attaches the VSIX and publishes it to the Marketplace and Open VSX.
+attaches the VSIX to the GitHub release. Nothing is published to the Marketplace
+or Open VSX.
 
 ## Updating VS Code / Node
 

@@ -15,7 +15,7 @@ permissions:
   contents: write
 
 jobs:
-  package-and-publish:
+  package-and-upload:
     runs-on: ubuntu-latest
     env:
       TAG: ${{ github.event.release.tag_name || inputs.tag }}
@@ -49,17 +49,3 @@ jobs:
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: gh release upload "$TAG" ./*.vsix --clobber
-
-      # Optional: runs only when the VSCE_PAT secret exists.
-      - name: Publish to the VS Code Marketplace
-        env:
-          VSCE_PAT: ${{ secrets.VSCE_PAT }}
-        if: ${{ env.VSCE_PAT != '' }}
-        run: npx vsce publish --skip-duplicate --packagePath ./*.vsix
-
-      # Optional: runs only when the OVSX_PAT secret exists.
-      - name: Publish to Open VSX
-        env:
-          OVSX_PAT: ${{ secrets.OVSX_PAT }}
-        if: ${{ env.OVSX_PAT != '' }}
-        run: npx --yes ovsx publish --skip-duplicate ./*.vsix

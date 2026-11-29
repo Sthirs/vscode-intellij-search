@@ -97,15 +97,13 @@ Releases use [release-please](https://github.com/googleapis/release-please) and 
 
 1. Merging to `main` updates the release PR (`chore: release vX.Y.Z`). It bumps the `package.json` version and `CHANGELOG.md`.
 2. Merging the release PR creates the tag and the GitHub release.
-3. The **Release** workflow packages the VSIX and attaches it to the release. It also publishes to the VS Code Marketplace and Open VSX when the matching secrets exist.
+3. The **Release** workflow packages the VSIX and attaches it to the release. The extension is distributed only through GitHub releases; it is not published to the VS Code Marketplace or Open VSX.
 
 Repository secrets:
 
 | Secret | Required | Use |
 | --- | --- | --- |
 | `MY_RELEASE_PLEASE_TOKEN` | yes | Token for release-please. A release made with `GITHUB_TOKEN` would not start the Release workflow. |
-| `VSCE_PAT` | no | Publish to the VS Code Marketplace (publisher `sthirs`). |
-| `OVSX_PAT` | no | Publish to Open VSX. |
 
 Before you push, run the pre-commit checks locally with `prek run --all-files`.
 
