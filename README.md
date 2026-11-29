@@ -83,7 +83,7 @@ the newest VS Code is supported.
 2. Install it:
 
    ```bash
-   code --install-extension intellij-search-0.1.0.vsix  # x-release-please-version
+   code --install-extension intellij-search-1.0.0.vsix  # x-release-please-version
    ```
 
    Or, in VS Code: Extensions view → **⋯** → **Install from VSIX…** and pick the file.

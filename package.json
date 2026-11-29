@@ -2,7 +2,7 @@
   "name": "intellij-search",
   "displayName": "IntelliJ Search",
   "description": "IntelliJ IDEA-style Find in Files (Ctrl+Shift+F) and Search Everywhere (Ctrl+Shift+N) popups, the IntelliJ New UI file icon theme and Select Opened File for the Explorer.",
-  "version": "0.1.0",
+  "version": "1.0.0",
   "publisher": "sthirs",
   "license": "MIT",
   "repository": {
