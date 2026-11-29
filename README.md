@@ -39,9 +39,7 @@ Your user keybindings always win, so add the bindings there. Open **Preferences:
 [
   {
     "key": "ctrl+shift+f",           // "cmd+shift+f" on macOS
-    "command": "intellijSearch.findInFiles",
-    // keeps the keymap's "Find in Folder" when a folder is focused in the Explorer
-    "when": "!explorerResourceIsFolder || !filesExplorerFocus"
+    "command": "intellijSearch.findInFiles"
   },
   // only needed if Ctrl+Shift+N still opens a new window:
   { "key": "ctrl+shift+n", "command": "intellijSearch.searchEverywhere" }
@@ -71,7 +69,7 @@ To find out what else uses a key, open **Preferences: Open Keyboard Shortcuts**,
 - `Shift+Enter` (or the split icon) opens the file in the right split.
 - **Project Files** respects `.gitignore`, `files.exclude` and `search.exclude`. **All Places** includes ignored files.
 - Icons come from your active file icon theme.
-- The popup opens at full width. Drag its side or bottom edges to resize it; the size is remembered. Double-click an edge to go back to full width.
+- The popup fills the editor area. Drag its side or bottom edges to make it smaller; the size is remembered. Double-click an edge to fill the editor area again.
 
 ## Explorer
 
@@ -89,7 +87,7 @@ To find out what else uses a key, open **Preferences: Open Keyboard Shortcuts**,
 
 ## Limitations
 
-VS Code has no API for floating windows. Each popup is therefore a webview that opens as an editor tab, styled as a centered dialog. It closes on `Esc`, on selection, or when focus moves elsewhere in VS Code.
+VS Code has no API for floating windows. Each popup is therefore a webview that opens as an editor tab and fills the editor area. It closes on `Esc`, on selection, or when focus moves elsewhere in VS Code.
 
 ## Supported versions
 

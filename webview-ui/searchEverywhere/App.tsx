@@ -180,7 +180,7 @@ export function SearchEverywhereApp({ api, searchDelay = 40, dirBudget: fixedDir
       {fonts.length ? <style>{fontFaceCss(fonts)}</style> : null}
       <div
         ref={dialogRef}
-        class="dialog se"
+        class={state.size ? 'dialog se' : 'dialog se full'}
         role="dialog"
         aria-label="Search Everywhere"
         style={state.size ? { width: `${state.size.width}px`, height: `${state.size.height}px` } : undefined}

@@ -1,12 +1,10 @@
 import type { RefObject } from 'preact';
 import type { PopupSize } from '../../src/shared/protocol';
 
-/** Edges and corners that can be dragged. The dialog is centered horizontally and anchored at its top. */
+/** Edges and corners that can be dragged. The dialog is centered horizontally and anchored at the top. */
 type Edge = 'e' | 'w' | 's' | 'se' | 'sw';
 
 export const MIN_POPUP_SIZE: PopupSize = { width: 400, height: 200 };
-/** Space kept free between the dialog and the right/left and bottom edges of the viewport. */
-const MARGIN = 16;
 const KEY_STEP = 20;
 
 export interface ResizeHandlesProps {
@@ -19,8 +17,8 @@ export interface ResizeHandlesProps {
 }
 
 export function clampSize(size: PopupSize, top: number): PopupSize {
-  const maxW = Math.max(MIN_POPUP_SIZE.width, window.innerWidth - 2 * MARGIN);
-  const maxH = Math.max(MIN_POPUP_SIZE.height, window.innerHeight - top - MARGIN);
+  const maxW = Math.max(MIN_POPUP_SIZE.width, window.innerWidth);
+  const maxH = Math.max(MIN_POPUP_SIZE.height, window.innerHeight - top);
   return {
     width: Math.round(Math.min(maxW, Math.max(MIN_POPUP_SIZE.width, size.width))),
     height: Math.round(Math.min(maxH, Math.max(MIN_POPUP_SIZE.height, size.height))),

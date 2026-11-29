@@ -189,9 +189,10 @@ describe('Search Everywhere webview', () => {
       Object.defineProperty(window, 'innerHeight', { configurable: true, value: 1000 });
     });
 
-    it('opens at the default (full) width without a saved size', async () => {
+    it('fills the editor area without a saved size', async () => {
       await setup();
       expect(dialog().style.width).toBe('');
+      expect(dialog().classList.contains('full')).toBe(true);
     });
 
     it('drags the right edge (both sides grow) and the bottom-right corner, and persists the size', async () => {
@@ -220,16 +221,17 @@ describe('Search Everywhere webview', () => {
       fireEvent.pointerMove(handle('w'), { pointerId: 1, clientX: 900, clientY: 300 });
       expect(dialog().style.width).toBe('400px');
       fireEvent.pointerMove(handle('w'), { pointerId: 1, clientX: -900, clientY: 300 });
-      expect(dialog().style.width).toBe('1568px');
+      expect(dialog().style.width).toBe('1600px');
       fireEvent.pointerUp(handle('w'), { pointerId: 1 });
       fireEvent.pointerDown(handle('s'), { button: 0, pointerId: 2, clientX: 300, clientY: 600 });
       fireEvent.pointerMove(handle('s'), { pointerId: 2, clientX: 300, clientY: 5000 });
-      expect(dialog().style.height).toBe('884px');
+      expect(dialog().style.height).toBe('900px');
     });
 
     it('restores a saved size, resizes with the arrow keys and resets on double-click', async () => {
       const { last, of } = await setup({ query: '', everywhere: false, pinned: false, size: { width: 800, height: 400 } });
       expect(dialog().style.width).toBe('800px');
+      expect(dialog().classList.contains('full')).toBe(false);
       setRect(800, 400);
       const grip = screen.getByLabelText('Resize popup');
       fireEvent.keyDown(grip, { key: 'ArrowRight' });

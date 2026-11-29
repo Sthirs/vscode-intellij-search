@@ -42,6 +42,11 @@ describe('Find in Files webview', () => {
     expect(of('ready')).toHaveLength(1);
   });
 
+  it('fills the editor area', async () => {
+    await setup();
+    expect(screen.getByRole('dialog').classList.contains('full')).toBe(true);
+  });
+
   it('prefills the initial query and searches immediately', async () => {
     const { input, last } = await setup('infras');
     expect(input.value).toBe('infras');

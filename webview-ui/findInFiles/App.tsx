@@ -270,7 +270,7 @@ export function FindInFilesApp({ api, searchDelay = 150, previewDelay = 60 }: Fi
 
   return (
     <div class="backdrop" onMouseDown={(e) => e.target === e.currentTarget && api.postMessage({ type: 'close' })}>
-      <div class="dialog fif" role="dialog" aria-label="Find in Files" onKeyDown={onKeyDown}>
+      <div class="dialog fif full" role="dialog" aria-label="Find in Files" onKeyDown={onKeyDown}>
         <header class="fif-header">
           <span class="title">Find in Files</span>
           <span class="muted count" data-testid="count">

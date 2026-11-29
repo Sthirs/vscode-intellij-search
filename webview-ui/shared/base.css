@@ -68,6 +68,15 @@ button { font: inherit; color: inherit; }
   position: relative;
 }
 
+/* Default popup size: the whole webview (the editor area), with no frame around it. */
+.dialog.full {
+  width: 100vw;
+  height: 100vh;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
+}
+
 /* Resize handles along the side and bottom edges of a dialog (ResizeHandles.tsx). */
 .resize-handle {
   position: absolute;

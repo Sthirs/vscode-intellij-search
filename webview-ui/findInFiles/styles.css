@@ -1,10 +1,5 @@
 @import '../shared/base.css';
 
-.backdrop { align-items: center; }
-.dialog.fif {
-  width: min(1250px, calc(100vw - 32px));
-  height: min(880px, calc(100vh - 32px));
-}
 .spacer { flex: 1; }
 
 .fif-header {

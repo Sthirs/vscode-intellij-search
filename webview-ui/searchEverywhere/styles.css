@@ -1,12 +1,9 @@
 @import '../shared/base.css';
 
-.backdrop { padding-top: 14vh; }
-/* Full width by default; a size set with the resize handles is applied inline, within these bounds. */
+/* Fills the editor area by default (.full); a size set with the resize handles is applied inline. */
 .dialog.se {
-  width: calc(100vw - 32px);
-  height: min(720px, calc(100vh - 14vh - 16px));
-  max-width: calc(100vw - 32px);
-  max-height: calc(100vh - 14vh - 16px);
+  max-width: 100vw;
+  max-height: 100vh;
 }
 .spacer { flex: 1; }
 

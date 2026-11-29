@@ -25,7 +25,7 @@ Legend: 🟢 accepted · 🟡 proposed · 🔴 rejected · ⚪ superseded
 | ADR | Title | Status |
 | --- | --- | --- |
 | [0001](0001-repository-layout.md) | Repository layout, layering and tooling | 🟢 accepted |
-| [0002](0002-popups-as-webview-panels.md) | Popups are webview panels styled as dialogs | 🟢 accepted |
+| [0002](0002-popups-as-webview-panels.md) | Popups are webview panels that fill the editor area | 🟢 accepted |
 | [0003](0003-ripgrep-search-engine.md) | ripgrep is the text search and file listing engine | 🟢 accepted |
 | [0004](0004-webview-ui-and-protocol.md) | Preact webviews with a typed message protocol | 🟢 accepted |
 | [0005](0005-file-index-and-fuzzy-matching.md) | In-memory file index and IntelliJ-style fuzzy matching | 🟢 accepted |

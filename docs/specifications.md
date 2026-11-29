@@ -34,7 +34,7 @@ IntelliJ Search is a VS Code extension that brings IntelliJ IDEA's **Find in Fil
 
 | Term | Meaning |
 | --- | --- |
-| **Popup** | One of the two search UIs. Technically a webview panel in the active editor group, styled as a centered dialog ([ADR-0002](adr/0002-popups-as-webview-panels.md)). |
+| **Popup** | One of the two search UIs. Technically a webview panel in the active editor group that fills the editor area ([ADR-0002](adr/0002-popups-as-webview-panels.md)). |
 | **Host** | The extension code running in VS Code's extension host (`src/`). |
 | **Webview app** | The Preact UI running inside a popup (`webview-ui/`). |
 | **Workspace folder** | A root of the open VS Code workspace. IntelliJ calls these *modules*. |
@@ -92,7 +92,7 @@ Only one popup is open at a time: opening one disposes the other.
 Both popups share these rules (`src/webview/PopupPanel.ts`):
 
 - A popup opens as a webview panel in the active editor column, takes focus, and retains its context while hidden.
-- The popup renders as a centered dialog over a backdrop. Clicking the backdrop closes it.
+- The popup fills the whole editor area, with no margin, border, rounded corners or shadow ([ADR-0002](adr/0002-popups-as-webview-panels.md)). A Search Everywhere popup made smaller by resizing ([§6.5](#65-size)) renders as a dialog centered horizontally at the top, over a backdrop; clicking the backdrop closes it.
 - `Esc` closes the popup.
 - Choosing a result closes the popup and then opens the target.
 - **Focus loss** closes the popup when all of these are true:
@@ -194,10 +194,10 @@ While an index is being built for the first time, the popup shows an *indexing* 
 
 ### 6.5 Size
 
-- By default the popup is as wide as the editor area allows (`100vw − 32px`) and `min(720px, 100vh − 14vh − 16px)` tall.
-- The left, right and bottom edges, and the bottom corners, are resize handles. The popup stays horizontally centered and anchored at its top, so dragging a side edge grows or shrinks both sides and the edge follows the pointer.
+- By default the popup fills the editor area ([§4](#4-popup-behaviour)).
+- The left, right and bottom edges, and the bottom corners, are resize handles. The popup stays horizontally centered and anchored at the top, so dragging a side edge grows or shrinks both sides and the edge follows the pointer. While smaller than the editor area it has a border, rounded corners and a shadow.
 - The bottom-right corner is a focusable *Resize popup* button: `←/→` change the width and `↑/↓` the height by 20 px (100 px with `Shift`).
-- The size is clamped between 400 × 200 px and the viewport (16 px margin to the sides and the bottom).
+- The size is clamped between 400 × 200 px and the editor area.
 - Double-clicking a handle restores the default size.
 - The size set by resizing is persisted ([§12](#12-persisted-state)); the default size is stored as `null`.
 - The directory column is middle-truncated to a character budget derived from the popup width.
@@ -352,7 +352,7 @@ Every user-facing feature has at least one integration test. The host exposes a 
 
 ## 20. Limitations
 
-- VS Code has no API for floating windows, so each popup is an editor tab styled as a dialog ([ADR-0002](adr/0002-popups-as-webview-panels.md)).
+- VS Code has no API for floating windows, so each popup is an editor tab that fills the editor area ([ADR-0002](adr/0002-popups-as-webview-panels.md)).
 - Only `file://` workspace folders are searched; virtual and remote-only file systems are not.
 - Keybindings can conflict with other extensions (e.g. IntelliJ IDEA Keybindings binds `Ctrl+Shift+F`). VS Code does not let an extension win such a conflict; users fix it in their own keybindings (see the README).
 - *Select Opened File*'s `Alt+Shift+1` replaces VS Code's default for *View: Move Editor into First Group* on Linux and Windows (macOS uses `Ctrl+Cmd+1` for it).
