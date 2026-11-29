@@ -19,7 +19,7 @@ Build the package and install it:
 ```bash
 npm install
 npm run package                                  # → intellij-search-<version>.vsix
-code --install-extension intellij-search-0.1.0.vsix
+code --install-extension intellij-search-0.1.0.vsix  # x-release-please-version
 ```
 
 Or, in VS Code, open the Extensions view → **⋯** → **Install from VSIX…** and pick the file. Then reload the window (**Developer: Reload Window**).
