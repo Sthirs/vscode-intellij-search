@@ -241,6 +241,10 @@ Score = `tier × 10 000 + match score + MRU boost`, where:
 ## 9. Preview
 
 - The Find in Files preview follows the selected result, 60 ms after the selection settles.
+- A horizontal splitter between the results and the preview sets their heights. The results take a fraction of the area (`splitRatio`, default 40 %, clamped to 10 %–90 %); the preview gets the rest.
+  - Dragging the splitter resizes; double-clicking it resets to the default.
+  - The splitter is focusable (`role="separator"`): `↑/↓` move it by 5 %, `Home`/`End` to its bounds. These keys do not move the result selection while the splitter has focus.
+  - The split is persisted ([§12](#12-persisted-state)). A missing or invalid saved value becomes the default, an out-of-range one is clamped.
 - It shows the file name, its directory, and up to 400 lines before and after the match, with the focus line scrolled into view and the match ranges highlighted.
 - Syntax highlighting uses Shiki with the user's **active color theme** (including themes that `include` a parent theme), and the language VS Code associates with the file name. Unknown languages render as plain text ([ADR-0006](adr/0006-preview-highlighting-and-icons.md)).
 - Files larger than 2 MiB are previewed from their first 2 MiB.
@@ -270,7 +274,7 @@ Stored in the workspace `Memento` (`context.workspaceState`), so it is per works
 
 | Key | Contents |
 | --- | --- |
-| `intellijSearch.find.state` | Find in Files options (query, toggles, mask, scope), mask history, directory history, multi-line input, *open in new tab*, pinned. |
+| `intellijSearch.find.state` | Find in Files options (query, toggles, mask, scope), mask history, directory history, multi-line input, *open in new tab*, pinned, results / preview split ratio. |
 | `intellijSearch.everywhere.state` | Search Everywhere query, *All Places* flag, pinned. |
 | `intellijSearch.recentFiles` | MRU: up to 50 absolute `/`-separated paths of `file://` editors, most recent first. |
 

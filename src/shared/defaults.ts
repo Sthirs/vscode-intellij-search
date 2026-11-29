@@ -8,7 +8,19 @@ export function defaultFindState(): FindUiState {
     multilineInput: false,
     openInNewTab: false,
     pinned: false,
+    splitRatio: DEFAULT_SPLIT_RATIO,
   };
+}
+
+/** Default and bounds of the Find in Files results / preview split. */
+export const DEFAULT_SPLIT_RATIO = 0.4;
+export const MIN_SPLIT_RATIO = 0.1;
+export const MAX_SPLIT_RATIO = 0.9;
+
+/** Clamp a results / preview split ratio; anything that is not a finite number becomes the default. */
+export function clampSplitRatio(ratio: unknown): number {
+  if (typeof ratio !== 'number' || !Number.isFinite(ratio)) return DEFAULT_SPLIT_RATIO;
+  return Math.min(MAX_SPLIT_RATIO, Math.max(MIN_SPLIT_RATIO, ratio));
 }
 
 export function defaultSearchEverywhereState(): SearchEverywhereState {

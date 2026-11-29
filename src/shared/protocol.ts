@@ -27,6 +27,8 @@ export interface FindUiState {
   multilineInput: boolean;
   openInNewTab: boolean;
   pinned: boolean;
+  /** Fraction (0–1) of the results + preview area taken by the results list; the preview gets the rest. */
+  splitRatio: number;
 }
 
 export interface TextMatchView {
