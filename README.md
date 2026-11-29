@@ -69,7 +69,7 @@ To find out what else uses a key, open **Preferences: Open Keyboard Shortcuts**,
 - `Shift+Enter` (or the split icon) opens the file in the right split.
 - **Project Files** respects `.gitignore`, `files.exclude` and `search.exclude`. **All Places** includes ignored files.
 - Icons come from your active file icon theme.
-- The popup fills the editor area. Drag its side or bottom edges to make it smaller; the size is remembered. Double-click an edge to fill the editor area again.
+- The popup fills the editor area, like Find in Files.
 
 ## Explorer
 

@@ -178,72 +178,13 @@ describe('Search Everywhere webview', () => {
     expect(of('state')[before].state.pinned).toBe(true);
   });
 
-  describe('resizing', () => {
-    const dialog = () => screen.getByRole('dialog') as HTMLElement;
-    const handle = (edge: string) => document.querySelector(`[data-edge="${edge}"]`) as HTMLElement;
-    const setRect = (width: number, height: number) =>
-      vi.spyOn(dialog(), 'getBoundingClientRect').mockReturnValue({ top: 100, left: 0, width, height } as DOMRect);
-
-    beforeEach(() => {
-      Object.defineProperty(window, 'innerWidth', { configurable: true, value: 1600 });
-      Object.defineProperty(window, 'innerHeight', { configurable: true, value: 1000 });
-    });
-
-    it('fills the editor area without a saved size', async () => {
-      await setup();
-      expect(dialog().style.width).toBe('');
-      expect(dialog().classList.contains('full')).toBe(true);
-    });
-
-    it('drags the right edge (both sides grow) and the bottom-right corner, and persists the size', async () => {
-      const { last } = await setup();
-      setRect(1000, 500);
-      fireEvent.pointerDown(handle('e'), { button: 0, pointerId: 1, clientX: 1300, clientY: 300 });
-      fireEvent.pointerMove(handle('e'), { pointerId: 1, clientX: 1250, clientY: 400 });
-      expect(dialog().style.width).toBe('900px');
-      expect(dialog().style.height).toBe('500px');
-      fireEvent.pointerUp(handle('e'), { pointerId: 1 });
-      fireEvent.pointerMove(handle('e'), { pointerId: 1, clientX: 0, clientY: 0 });
-      expect(dialog().style.width).toBe('900px');
-
-      setRect(900, 500);
-      fireEvent.pointerDown(handle('se'), { button: 0, pointerId: 2, clientX: 1250, clientY: 600 });
-      fireEvent.pointerMove(handle('se'), { pointerId: 2, clientX: 1260, clientY: 650 });
-      fireEvent.pointerUp(handle('se'), { pointerId: 2 });
-      await flush(300);
-      expect(last('state').state.size).toEqual({ width: 920, height: 550 });
-    });
-
-    it('clamps to the minimum size and to the viewport', async () => {
-      await setup();
-      setRect(1000, 500);
-      fireEvent.pointerDown(handle('w'), { button: 0, pointerId: 1, clientX: 300, clientY: 300 });
-      fireEvent.pointerMove(handle('w'), { pointerId: 1, clientX: 900, clientY: 300 });
-      expect(dialog().style.width).toBe('400px');
-      fireEvent.pointerMove(handle('w'), { pointerId: 1, clientX: -900, clientY: 300 });
-      expect(dialog().style.width).toBe('1600px');
-      fireEvent.pointerUp(handle('w'), { pointerId: 1 });
-      fireEvent.pointerDown(handle('s'), { button: 0, pointerId: 2, clientX: 300, clientY: 600 });
-      fireEvent.pointerMove(handle('s'), { pointerId: 2, clientX: 300, clientY: 5000 });
-      expect(dialog().style.height).toBe('900px');
-    });
-
-    it('restores a saved size, resizes with the arrow keys and resets on double-click', async () => {
-      const { last, of } = await setup({ query: '', everywhere: false, pinned: false, size: { width: 800, height: 400 } });
-      expect(dialog().style.width).toBe('800px');
-      expect(dialog().classList.contains('full')).toBe(false);
-      setRect(800, 400);
-      const grip = screen.getByLabelText('Resize popup');
-      fireEvent.keyDown(grip, { key: 'ArrowRight' });
-      expect(dialog().style.width).toBe('820px');
-      fireEvent.keyDown(grip, { key: 'ArrowDown', shiftKey: true });
-      expect(dialog().style.height).toBe('500px');
-      fireEvent.dblClick(grip);
-      expect(dialog().style.width).toBe('');
-      await flush(300);
-      expect(last('state').state.size).toBeNull();
-      expect(of('close')).toHaveLength(0);
-    });
+  it('fills the editor area, without resize handles', async () => {
+    await setup();
+    const dialog = screen.getByRole('dialog') as HTMLElement;
+    expect(dialog.classList.contains('full')).toBe(true);
+    expect(dialog.style.width).toBe('');
+    expect(document.querySelector('.resize-handle')).toBeNull();
+    expect(screen.queryByLabelText('Resize popup')).toBeNull();
   });
 
   it('closes on Escape and reports focus loss', async () => {

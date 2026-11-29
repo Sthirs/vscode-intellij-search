@@ -133,18 +133,10 @@ export interface SearchItemView {
   icon: IconView;
 }
 
-/** A popup size set by the user, in CSS pixels. */
-export interface PopupSize {
-  width: number;
-  height: number;
-}
-
 export interface SearchEverywhereState {
   query: string;
   everywhere: boolean;
   pinned: boolean;
-  /** `null` = default size (full width). */
-  size: PopupSize | null;
 }
 
 export type SeToHost =

@@ -92,7 +92,7 @@ Only one popup is open at a time: opening one disposes the other.
 Both popups share these rules (`src/webview/PopupPanel.ts`):
 
 - A popup opens as a webview panel in the active editor column, takes focus, and retains its context while hidden.
-- The popup fills the whole editor area, with no margin, border, rounded corners or shadow ([ADR-0002](adr/0002-popups-as-webview-panels.md)). A Search Everywhere popup made smaller by resizing ([§6.5](#65-size)) renders as a dialog centered horizontally at the top, over a backdrop; clicking the backdrop closes it.
+- The popup fills the whole editor area, with no margin, border, rounded corners or shadow ([ADR-0002](adr/0002-popups-as-webview-panels.md)). It cannot be resized.
 - `Esc` closes the popup.
 - Choosing a result closes the popup and then opens the target.
 - **Focus loss** closes the popup when all of these are true:
@@ -194,12 +194,8 @@ While an index is being built for the first time, the popup shows an *indexing* 
 
 ### 6.5 Size
 
-- By default the popup fills the editor area ([§4](#4-popup-behaviour)).
-- The left, right and bottom edges, and the bottom corners, are resize handles. The popup stays horizontally centered and anchored at the top, so dragging a side edge grows or shrinks both sides and the edge follows the pointer. While smaller than the editor area it has a border, rounded corners and a shadow.
-- The bottom-right corner is a focusable *Resize popup* button: `←/→` change the width and `↑/↓` the height by 20 px (100 px with `Shift`).
-- The size is clamped between 400 × 200 px and the editor area.
-- Double-clicking a handle restores the default size.
-- The size set by resizing is persisted ([§12](#12-persisted-state)); the default size is stored as `null`.
+- The popup fills the editor area, like Find in Files ([§4](#4-popup-behaviour)); it has no resize handles.
+- A `size` saved by earlier versions, whose popup could be resized, is dropped when the state is loaded.
 - The directory column is middle-truncated to a character budget derived from the popup width.
 
 ## 7. Matching and ranking
@@ -275,7 +271,7 @@ Stored in the workspace `Memento` (`context.workspaceState`), so it is per works
 | Key | Contents |
 | --- | --- |
 | `intellijSearch.find.state` | Find in Files options (query, toggles, mask, scope), mask history, directory history, multi-line input, *open in new tab*, pinned. |
-| `intellijSearch.everywhere.state` | Search Everywhere query, *All Places* flag, pinned, popup size (`null` = default). |
+| `intellijSearch.everywhere.state` | Search Everywhere query, *All Places* flag, pinned. |
 | `intellijSearch.recentFiles` | MRU: up to 50 absolute `/`-separated paths of `file://` editors, most recent first. |
 
 - Webviews save their state 300 ms after the last change.

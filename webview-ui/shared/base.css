@@ -68,7 +68,7 @@ button { font: inherit; color: inherit; }
   position: relative;
 }
 
-/* Default popup size: the whole webview (the editor area), with no frame around it. */
+/* A popup fills the whole webview (the editor area), with no frame around it. */
 .dialog.full {
   width: 100vw;
   height: 100vh;
@@ -76,24 +76,6 @@ button { font: inherit; color: inherit; }
   border-radius: 0;
   box-shadow: none;
 }
-
-/* Resize handles along the side and bottom edges of a dialog (ResizeHandles.tsx). */
-.resize-handle {
-  position: absolute;
-  z-index: 2;
-  background: none;
-  border: none;
-  padding: 0;
-  margin: 0;
-}
-.resize-e, .resize-w { top: 0; bottom: 6px; width: 5px; cursor: ew-resize; }
-.resize-e { right: 0; }
-.resize-w { left: 0; }
-.resize-s { left: 6px; right: 6px; bottom: 0; height: 5px; cursor: ns-resize; }
-.resize-se, .resize-sw { bottom: 0; width: 10px; height: 10px; }
-.resize-se { right: 0; cursor: nwse-resize; }
-.resize-sw { left: 0; cursor: nesw-resize; }
-.resize-se:focus-visible { outline: 1px solid var(--ij-focus); outline-offset: -1px; border-radius: 2px; }
 
 .icon { width: 16px; height: 16px; flex: none; display: block; }
 

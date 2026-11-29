@@ -5,7 +5,6 @@ import type { FontFaceView, IconView, SearchEverywhereState, SearchItemView, SeT
 import { Highlighted } from '../shared/Highlighted';
 import { scrollIntoViewIfNeeded, useFocusLoss, useHostMessages } from '../shared/hooks';
 import { ChevronDown, FileIcon, FolderIcon, PinIcon, RootFolderIcon, SearchIcon, SplitIcon } from '../shared/icons';
-import { ResizeHandles } from '../shared/ResizeHandles';
 import type { VsCodeApi } from '../shared/vscode';
 
 export interface SearchEverywhereAppProps {
@@ -122,7 +121,7 @@ export function SearchEverywhereApp({ api, searchDelay = 40, dirBudget: fixedDir
     }
     const timer = setTimeout(() => api.postMessage({ type: 'state', state }), 300);
     return () => clearTimeout(timer);
-  }, [ready, state.query, state.everywhere, state.pinned, state.size]);
+  }, [ready, state.query, state.everywhere, state.pinned]);
 
   useEffect(() => {
     const el = dialogRef.current;
@@ -180,10 +179,9 @@ export function SearchEverywhereApp({ api, searchDelay = 40, dirBudget: fixedDir
       {fonts.length ? <style>{fontFaceCss(fonts)}</style> : null}
       <div
         ref={dialogRef}
-        class={state.size ? 'dialog se' : 'dialog se full'}
+        class="dialog se full"
         role="dialog"
         aria-label="Search Everywhere"
-        style={state.size ? { width: `${state.size.width}px`, height: `${state.size.height}px` } : undefined}
         onKeyDown={onKeyDown}
       >
         <header class="se-header">
@@ -270,11 +268,6 @@ export function SearchEverywhereApp({ api, searchDelay = 40, dirBudget: fixedDir
             </button>
           ) : null}
         </footer>
-        <ResizeHandles
-          target={dialogRef}
-          onResize={(size) => setState((s) => ({ ...s, size }))}
-          onReset={() => setState((s) => ({ ...s, size: null }))}
-        />
       </div>
     </div>
   );

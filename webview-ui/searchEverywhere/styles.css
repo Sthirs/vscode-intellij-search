@@ -1,10 +1,5 @@
 @import '../shared/base.css';
 
-/* Fills the editor area by default (.full); a size set with the resize handles is applied inline. */
-.dialog.se {
-  max-width: 100vw;
-  max-height: 100vh;
-}
 .spacer { flex: 1; }
 
 .se-header { display: flex; align-items: center; gap: 6px; padding: 8px 10px 0 12px; }
