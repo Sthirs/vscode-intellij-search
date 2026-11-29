@@ -5,6 +5,13 @@
   "version": "0.1.0",
   "publisher": "sthirs",
   "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/Sthirs/vscode-intellij-search.git"
+  },
+  "bugs": {
+    "url": "https://github.com/Sthirs/vscode-intellij-search/issues"
+  },
   "engines": {
     "vscode": "^1.146.0"
   },
@@ -79,7 +86,7 @@
     "pretest:integration": "npm run build && tsc -p test/integration",
     "test:integration": "vscode-test",
     "test": "npm run typecheck && npm run test:unit && npm run test:ui && npm run test:integration",
-    "package": "npm run build -- --production && vsce package --no-dependencies --allow-missing-repository --skip-license"
+    "package": "npm run build -- --production && vsce package --no-dependencies"
   },
   "devDependencies": {
     "@testing-library/preact": "^3.2.6",
