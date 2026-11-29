@@ -21,6 +21,9 @@ export class FileIndexService implements vscode.Disposable {
   private rebuildTimer: NodeJS.Timeout | undefined;
   private pendingRebuild: Promise<void> | undefined;
   private resolvePending: (() => void) | undefined;
+  /** Token of the newest build per mode; only that build may publish. Cleared by `invalidate()`. */
+  private readonly latestBuild = new Map<Mode, number>();
+  private buildSeq = 0;
 
   constructor() {
     const watcher = vscode.workspace.createFileSystemWatcher('**/*');
@@ -44,10 +47,19 @@ export class FileIndexService implements vscode.Disposable {
     const mode: Mode = everywhere ? 'everywhere' : 'project';
     let build = this.builds.get(mode);
     if (!build) {
-      build = this.build(mode);
-      this.builds.set(mode, build);
-      build.catch(() => this.builds.delete(mode));
+      build = this.startBuild(mode);
     }
+    return build;
+  }
+
+  private startBuild(mode: Mode): Promise<FileIndex> {
+    const token = ++this.buildSeq;
+    this.latestBuild.set(mode, token);
+    const build = this.build(mode, token);
+    this.builds.set(mode, build);
+    build.catch(() => {
+      if (this.builds.get(mode) === build) this.builds.delete(mode);
+    });
     return build;
   }
 
@@ -57,7 +69,7 @@ export class FileIndexService implements vscode.Disposable {
     await Promise.all([...this.builds.values()].map((b) => b.catch(() => undefined)));
   }
 
-  private async build(mode: Mode): Promise<FileIndex> {
+  private async build(mode: Mode, token: number): Promise<FileIndex> {
     const rg = getRipgrepPath();
     const cfg = readConfig();
     const index = new FileIndex();
@@ -74,7 +86,8 @@ export class FileIndexService implements vscode.Disposable {
           index.setRoot(toPosix(folder.uri.fsPath), folder.name, files);
         }),
     );
-    this.ready.set(mode, index);
+    // A newer build or an invalidation (config / folder change) supersedes this one: don't publish it.
+    if (this.latestBuild.get(mode) === token) this.ready.set(mode, index);
     return index;
   }
 
@@ -95,12 +108,11 @@ export class FileIndexService implements vscode.Disposable {
 
   private async rebuild(): Promise<void> {
     this.rebuildTimer = undefined;
-    const modes = [...this.ready.keys()];
+    // Ready indexes and ones still building: a build that started before the change may miss it.
+    const modes = new Set<Mode>([...this.ready.keys(), ...this.builds.keys()]);
     for (const mode of modes) {
       // Keep serving the old index until the new one is ready.
-      const build = this.build(mode);
-      this.builds.set(mode, build);
-      await build.catch(() => undefined);
+      await this.startBuild(mode).catch(() => undefined);
     }
     const resolve = this.resolvePending;
     this.pendingRebuild = undefined;
@@ -111,6 +123,7 @@ export class FileIndexService implements vscode.Disposable {
   invalidate(): void {
     this.builds.clear();
     this.ready.clear();
+    this.latestBuild.clear();
   }
 
   dispose(): void {

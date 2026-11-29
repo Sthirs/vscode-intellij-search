@@ -43,17 +43,21 @@ const FILENAME_TO_SHIKI: Record<string, string> = {
 export class PreviewHighlighter implements vscode.Disposable {
   private highlighter: Promise<{ hl: HighlighterCore; theme: string; fg?: string; bg?: string }> | undefined;
   private readonly cache = new Map<string, HighlightedWindow>();
+  /** Bumped on every colour theme change; results computed for an older theme are not cached. */
+  private themeGeneration = 0;
   private langInfo: Map<string, string> | undefined;
   private readonly sub: vscode.Disposable;
 
   constructor(private readonly languageFor: (fileName: string) => string | undefined) {
     this.sub = vscode.window.onDidChangeActiveColorTheme(() => {
       this.highlighter = undefined;
+      this.themeGeneration++;
       this.cache.clear();
     });
   }
 
   async highlight(file: string, focusLine: number): Promise<HighlightedWindow> {
+    const generation = this.themeGeneration;
     const { text, version } = await readText(file);
     const lines = text.split(/\r?\n/);
     const start = Math.max(0, focusLine - 1 - CONTEXT_LINES);
@@ -85,6 +89,7 @@ export class PreviewHighlighter implements vscode.Disposable {
       console.warn('[intellij-search] highlighting failed', err);
       result = { startLine: start + 1, lines: window.map((l) => [{ t: l }]) };
     }
+    if (generation !== this.themeGeneration) return result;
     this.cache.set(key, result);
     if (this.cache.size > CACHE_SIZE) this.cache.delete(this.cache.keys().next().value!);
     return result;

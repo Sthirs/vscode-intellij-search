@@ -48,14 +48,22 @@ export function runTextSearch(
     const accept = (matches: RgMatch[]) => {
       for (const m of matches) {
         if (summary.limitHit) break;
-        if (summary.matchCount >= maxMatches) {
+        const remaining = maxMatches - summary.matchCount;
+        if (remaining <= 0) {
           summary.limitHit = true;
           child.kill();
           break;
         }
-        summary.matchCount += Math.max(1, m.ranges.length);
-        files.add(m.file);
-        pending.push(m);
+        // Accept only the occurrences that still fit the budget.
+        const accepted = m.ranges.length > remaining ? { ...m, ranges: m.ranges.slice(0, remaining) } : m;
+        summary.matchCount += Math.max(1, accepted.ranges.length);
+        files.add(accepted.file);
+        pending.push(accepted);
+        if (accepted !== m) {
+          summary.limitHit = true;
+          child.kill();
+          break;
+        }
       }
       if (pending.length && !timer) timer = setTimeout(flush, FLUSH_MS);
     };
@@ -115,9 +123,10 @@ export function listFiles(rgPath: string, cwd: string, ctx: Omit<RipgrepContext,
   return new Promise((resolve, reject) => {
     // rgPath is the ripgrep binary found by locateRipgrep; args are an array and no shell is used.
     // nosemgrep: javascript.lang.security.detect-child-process.detect-child-process
-    const child = spawn(rgPath, buildListFilesArgs({ ...ctx, paths: [] }), { cwd, stdio: ['ignore', 'pipe', 'ignore'] });
+    const child = spawn(rgPath, buildListFilesArgs({ ...ctx, paths: [] }), { cwd, stdio: ['ignore', 'pipe', 'pipe'] });
     const files: string[] = [];
     let rest = '';
+    let stderr = '';
     const onAbort = () => child.kill();
     signal?.addEventListener('abort', onAbort);
     child.stdout.setEncoding('utf8');
@@ -126,10 +135,19 @@ export function listFiles(rgPath: string, cwd: string, ctx: Omit<RipgrepContext,
       rest = parts.pop() ?? '';
       for (const p of parts) if (p) files.push(p);
     });
+    child.stderr.setEncoding('utf8');
+    child.stderr.on('data', (chunk: string) => {
+      if (stderr.length < 4000) stderr += chunk;
+    });
     child.on('error', reject);
-    child.on('close', () => {
+    child.on('close', (code) => {
       signal?.removeEventListener('abort', onAbort);
       if (rest) files.push(rest);
+      // Exit code 2 with files listed is a partial listing (e.g. an unreadable directory) and is kept.
+      if (code === 2 && files.length === 0 && !signal?.aborted) {
+        reject(new Error(`Failed to list files in ${cwd}: ${cleanError(stderr)}`));
+        return;
+      }
       resolve(files);
     });
   });
