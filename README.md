@@ -111,6 +111,8 @@ Before you push, run the pre-commit checks locally with `prek run --all-files`.
 
 ## Development
 
+Contributors (humans and coding agents) follow [`AGENTS.md`](AGENTS.md). The product specification is in [`docs/specifications.md`](docs/specifications.md), the full development guide in [`docs/development.md`](docs/development.md), and architecture decisions in [`docs/adr/`](docs/adr/).
+
 Use Node 24 (`nvm use` reads `.nvmrc`).
 
 ```bash
