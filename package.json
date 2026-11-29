@@ -115,7 +115,8 @@
     "pretest:integration": "npm run build && tsc -p test/integration",
     "test:integration": "vscode-test",
     "test": "npm run typecheck && npm run test:unit && npm run test:ui && npm run test:integration",
-    "package": "npm run build -- --production && vsce package --no-dependencies"
+    "package": "npm run build -- --production && vsce package --no-dependencies",
+    "screenshots": "bash ./scripts/capture-screenshots.sh"
   },
   "devDependencies": {
     "@testing-library/preact": "^3.2.6",

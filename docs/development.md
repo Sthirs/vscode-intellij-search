@@ -11,6 +11,14 @@ VS Code (Extension Development Host)
         └── webview panels ──▶ dist/webview/{findInFiles,searchEverywhere}.{js,css}
 ```
 
+## Contributing
+
+Contributors (humans and coding agents) follow [`AGENTS.md`](../AGENTS.md). The
+product specification is in [`specifications.md`](specifications.md) and the
+architecture decisions in [`adr/`](adr/). Commits and PR titles follow
+[Conventional Commits](https://www.conventionalcommits.org/), because Release Please
+derives versions and the changelog from them ([Releasing](#releasing)).
+
 ## Prerequisites
 
 | Tool | Version | Notes |
@@ -131,11 +139,69 @@ VSIX contains only what `.vscodeignore` allows: `dist/`, `media/`, `package.json
 
 ## Releasing
 
-See [ADR-0009](adr/0009-ci-release-and-versioning.md) and the README's *Releasing*
-section. In short: merge Conventional Commit PRs to `main`; Release Please keeps a
-release PR up to date; merging it tags the release, and the **Release** workflow
-attaches the VSIX to the GitHub release. Nothing is published to the Marketplace
-or Open VSX.
+See [ADR-0009](adr/0009-ci-release-and-versioning.md). Releases use
+[release-please](https://github.com/googleapis/release-please) and Conventional Commits.
+PR titles must follow them (for example `feat: …`, `fix: …`), because the merge commit
+becomes the changelog entry.
+
+1. Merging to `main` updates the release PR (`chore: release vX.Y.Z`). It bumps the
+   `package.json` version, `CHANGELOG.md` and the version in the README's install
+   command (the `x-release-please-version` marker).
+2. Merging the release PR creates the tag and the GitHub release.
+3. The **Release** workflow packages the VSIX and attaches it to the release. Users
+   install it from there; nothing is published to the Marketplace or Open VSX.
+
+| Repository secret | Required | Use |
+| --- | --- | --- |
+| `MY_RELEASE_PLEASE_TOKEN` | yes | Token for release-please. A release made with `GITHUB_TOKEN` would not start the Release workflow. |
+
+## README screenshots
+
+```bash
+npm run screenshots
+```
+
+Regenerates `docs/screenshots/*.png`, the images in the README. Re-run it when the
+popups or the icon theme change visibly, and commit the images.
+
+`scripts/capture-screenshots.sh` runs `npm run package`, then
+`scripts/screenshots/run.mjs`:
+
+- writes a made-up demo project (`scripts/screenshots/workspace.mjs`) to a temporary
+  directory;
+- installs the VSIX into a throwaway VS Code profile with pinned settings (Dark Modern
+  theme, IntelliJ New UI icons), the way a user installs a release;
+- starts VS Code (the one in `.vscode-test/`, or `VSCODE_TEST_EXECUTABLE`) with
+  `--remote-debugging-port` and runs `scripts/screenshots/driver.cjs` in its extension
+  host.
+
+The driver sets the scene through the VS Code API, waits on the extension's test API
+for results, and types and captures through the Chrome DevTools Protocol, using Node's
+built-in `fetch` and `WebSocket`; there is no browser automation dependency. Images
+are 1440 px wide with the title bar cropped, and must weigh 20–500 KB (the
+`check-added-large-files` hook limit). A VS Code window opens while it runs; on
+headless Linux use `xvfb-run -a npm run screenshots`.
+
+It installs a VSIX rather than using `--extensionDevelopmentPath`, because an Extension
+Development Host does not apply the icon theme of the extension under development from
+`workbench.iconTheme`. It is a doc-asset generator, not a test: it is not part of
+`npm test` or CI.
+
+## Vendored IntelliJ icons
+
+The icons in `media/icon-theme/icons/` and `media/locate*.svg` are IntelliJ IDEA
+Community Edition's New UI SVGs (Apache License 2.0), vendored at a pinned commit;
+[`NOTICE`](../NOTICE) carries the attribution and each SVG names its source in its
+first line. `scripts/fetch-intellij-icons.mjs` downloads them and generates the theme
+JSON (`media/icon-theme/intellij-new-ui.json`). To refresh them, bump the commit in
+the script and run:
+
+```bash
+node scripts/fetch-intellij-icons.mjs
+```
+
+Then check the Explorer in both a dark and a light theme, and run
+`npm run screenshots` if the icons changed visibly.
 
 ## Updating VS Code / Node
 
@@ -156,6 +222,7 @@ hand ([ADR-0008](adr/0008-supported-versions.md)).
 | `npm run test:integration` | Integration tests in real VS Code. |
 | `npm test` | Typecheck and all tests. |
 | `npm run package` | Production build and `.vsix`. |
+| `npm run screenshots` | Regenerate the README screenshots. |
 | `prek run --all-files` | Pre-commit checks. |
 
 ## Repository structure
@@ -179,7 +246,8 @@ test/
   integration/      @vscode/test-cli tests
   fixtures/workspace/  workspace opened by integration tests
 media/              extension icon, Select Opened File icon, IntelliJ New UI icon theme
-scripts/            fetch-intellij-icons.mjs: vendors the icons and generates the theme
+scripts/            fetch-intellij-icons.mjs: vendors the icons and generates the theme;
+                    capture-screenshots.sh + screenshots/: README screenshot generator
 docs/               specification, this guide, ADRs
 esbuild.mjs         bundles host and webviews
 ```
