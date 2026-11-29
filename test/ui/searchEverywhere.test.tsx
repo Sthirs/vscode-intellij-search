@@ -154,6 +154,30 @@ describe('Search Everywhere webview', () => {
     expect(document.querySelector('style')?.textContent).toContain('@font-face');
   });
 
+  it('lets a focused split button handle Enter natively', async () => {
+    const { input, last, of } = await setup();
+    fireEvent.input(input, { target: { value: 'x' } });
+    await flush(40);
+    await results(last('search').requestId, [item('a.ts'), item('b.ts')]);
+    const split = document.querySelector('.split-button') as HTMLButtonElement;
+    fireEvent.keyDown(split, { key: 'Enter' });
+    fireEvent.keyDown(split, { key: 'ArrowDown' });
+    expect(of('open')).toHaveLength(0);
+    expect(rows()[0].getAttribute('aria-selected')).toBe('true');
+    fireEvent.keyDown(split, { key: 'Escape' });
+    expect(of('close')).toHaveLength(1);
+  });
+
+  it('sends a pin change immediately, without the persistence delay', async () => {
+    const { of } = await setup();
+    await flush(300);
+    const before = of('state').length;
+    fireEvent.click(screen.getByTitle('Pin Window'));
+    await flush();
+    expect(of('state')).toHaveLength(before + 1);
+    expect(of('state')[before].state.pinned).toBe(true);
+  });
+
   it('closes on Escape and reports focus loss', async () => {
     const { input, of } = await setup();
     fireEvent.keyDown(input, { key: 'Escape' });

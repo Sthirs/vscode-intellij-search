@@ -60,6 +60,7 @@ export function SearchEverywhereApp({ api, searchDelay = 40, dirBudget = 60 }: S
   const searchId = useRef(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const lastPinned = useRef<boolean | undefined>(undefined);
 
   const focusInput = () => {
     inputRef.current?.focus();
@@ -106,6 +107,13 @@ export function SearchEverywhereApp({ api, searchDelay = 40, dirBudget = 60 }: S
 
   useEffect(() => {
     if (!ready) return;
+    // A pin change is sent at once: the host must know before a focus-loss close fires.
+    const pinChanged = lastPinned.current !== undefined && lastPinned.current !== state.pinned;
+    lastPinned.current = state.pinned;
+    if (pinChanged) {
+      api.postMessage({ type: 'state', state });
+      return;
+    }
     const timer = setTimeout(() => api.postMessage({ type: 'state', state }), 300);
     return () => clearTimeout(timer);
   }, [ready, state.query, state.everywhere, state.pinned]);
@@ -119,6 +127,9 @@ export function SearchEverywhereApp({ api, searchDelay = 40, dirBudget = 60 }: S
 
   const onKeyDown = (e: KeyboardEvent) => {
     const n = items.length;
+    // Selects and buttons (scope, pin, split, …) keep their native keys; Escape still closes.
+    const target = e.target as HTMLElement | null;
+    if (e.key !== 'Escape' && target && target !== inputRef.current && ['SELECT', 'BUTTON', 'INPUT'].includes(target.tagName)) return;
     switch (e.key) {
       case 'Escape':
         e.preventDefault();

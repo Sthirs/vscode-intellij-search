@@ -7,6 +7,7 @@
   --ij-input-bg: var(--vscode-input-background, #1e1f22);
   --ij-input-fg: var(--vscode-input-foreground, var(--ij-fg));
   --ij-focus: var(--vscode-focusBorder, #3574f0);
+  --ij-input-border: var(--vscode-input-border, var(--ij-border));
   --ij-sel-bg: var(--vscode-quickInputList-focusBackground, var(--vscode-list-activeSelectionBackground, #2e436e));
   --ij-sel-fg: var(--vscode-quickInputList-focusForeground, var(--vscode-list-activeSelectionForeground, inherit));
   --ij-hover-bg: var(--vscode-list-hoverBackground, rgba(255, 255, 255, 0.05));
@@ -100,12 +101,14 @@ mark.hl {
   align-items: center;
   gap: 6px;
   background: var(--ij-input-bg);
-  border: 1px solid var(--ij-focus);
+  border: 1px solid var(--ij-input-border);
   border-radius: 4px;
   margin: 6px 8px;
   padding: 2px 6px;
   min-height: 30px;
 }
+/* The input itself has no outline; the field border shows keyboard focus instead. */
+.search-field:focus-within { border-color: var(--ij-focus); }
 .search-field .search-icon { color: var(--ij-muted); }
 .search-field input, .search-field textarea {
   flex: 1;

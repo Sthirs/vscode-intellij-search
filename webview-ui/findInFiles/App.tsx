@@ -57,6 +57,7 @@ export function FindInFilesApp({ api, searchDelay = 150, previewDelay = 60 }: Fi
   const [preview, setPreview] = useState<PreviewPayload | null>(null);
   const searchId = useRef(0);
   const previewId = useRef(0);
+  const lastPinned = useRef<boolean | undefined>(undefined);
   const inputRef = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
 
@@ -133,17 +134,23 @@ export function FindInFilesApp({ api, searchDelay = 150, previewDelay = 60 }: Fi
     return () => clearTimeout(timer);
   }, [ready, optionsKey]);
 
-  // Persist UI state.
+  // Persist UI state. A pin change is sent at once: the host must know before a focus-loss close fires.
   const stateKey = JSON.stringify(ui);
   useEffect(() => {
     if (!ready) return;
+    const pinChanged = lastPinned.current !== undefined && lastPinned.current !== ui.pinned;
+    lastPinned.current = ui.pinned;
+    if (pinChanged) {
+      api.postMessage({ type: 'state', state: ui });
+      return;
+    }
     const timer = setTimeout(() => api.postMessage({ type: 'state', state: ui }), 300);
     return () => clearTimeout(timer);
   }, [ready, stateKey]);
 
   // Preview the selected match.
   const current = results[selected];
-  const currentKey = current ? `${current.file}:${current.line}` : '';
+  const currentKey = current ? `${current.file}:${current.line}:${JSON.stringify(current.lineRanges)}` : '';
   useEffect(() => {
     if (!current) return;
     const id = ++previewId.current;
@@ -161,6 +168,13 @@ export function FindInFilesApp({ api, searchDelay = 150, previewDelay = 60 }: Fi
     const sameLine = line === undefined || line === m.line;
     const length = sameLine && m.ranges[0] ? m.ranges[0][1] - m.ranges[0][0] : 0;
     api.postMessage({ type: 'open', file: m.file, line: line ?? m.line, column: sameLine ? m.column : 0, length });
+  };
+
+  /** Double-click in the preview: open the file the preview shows, which may lag behind the selection. */
+  const openPreviewLine = (line: number) => {
+    if (!preview) return;
+    if (current && preview.file === current.file) openMatch(current, line);
+    else api.postMessage({ type: 'open', file: preview.file, line, column: 0, length: 0 });
   };
 
   const openInFindWindow = () => {
@@ -194,7 +208,10 @@ export function FindInFilesApp({ api, searchDelay = 150, previewDelay = 60 }: Fi
       openInFindWindow();
       return;
     }
-    const inTextarea = (e.target as HTMLElement)?.tagName === 'TEXTAREA';
+    // Selects, buttons and other inputs (mask, checkboxes) keep their native keys.
+    const target = e.target as HTMLElement | null;
+    if (target && target !== inputRef.current && ['SELECT', 'BUTTON', 'INPUT', 'TEXTAREA'].includes(target.tagName)) return;
+    const inTextarea = target?.tagName === 'TEXTAREA';
     if (e.key === 'ArrowDown' && !(inTextarea && e.altKey)) {
       e.preventDefault();
       move(1);
@@ -243,7 +260,8 @@ export function FindInFilesApp({ api, searchDelay = 150, previewDelay = 60 }: Fi
     setMaskText(text);
     setUi((u) => ({
       ...u,
-      options: { ...u.options, mask: text.trim() ? text : null },
+      // Keep the mask enabled (and editable) while it is empty; only the checkbox sets null.
+      options: { ...u.options, mask: text },
       maskHistory: text.trim() ? pushHistory(u.maskHistory, text) : u.maskHistory,
     }));
   };
@@ -386,7 +404,7 @@ export function FindInFilesApp({ api, searchDelay = 150, previewDelay = 60 }: Fi
           {options.query && summary.done && !results.length && !summary.error ? <div class="empty">Nothing found</div> : null}
         </div>
 
-        <Preview preview={current ? preview : null} onOpenLine={(line) => openMatch(current, line)} />
+        <Preview preview={current ? preview : null} onOpenLine={openPreviewLine} />
 
         <footer class="fif-footer">
           <label>

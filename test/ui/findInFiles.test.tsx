@@ -185,6 +185,71 @@ describe('Find in Files webview', () => {
     expect(last('state').state.maskHistory[0]).toBe('*.py');
   });
 
+  it('keeps an emptied file mask enabled and editable', async () => {
+    const { input, last } = await setup();
+    await type(input, 'q');
+    fireEvent.click(screen.getByLabelText('File mask'));
+    const mask = screen.getByLabelText('File mask pattern') as HTMLInputElement;
+    fireEvent.change(mask, { target: { value: '' } });
+    await flush(150);
+    expect(last('search').options.mask).toBe('');
+    expect(mask.disabled).toBe(false);
+    expect((screen.getByLabelText('File mask') as HTMLInputElement).checked).toBe(true);
+  });
+
+  it('sends a pin change immediately, without the persistence delay', async () => {
+    const { of } = await setup();
+    await flush(300);
+    const before = of('state').length;
+    fireEvent.click(screen.getByTitle('Pin Window'));
+    await flush();
+    expect(of('state')).toHaveLength(before + 1);
+    expect(of('state')[before].state.pinned).toBe(true);
+  });
+
+  it('leaves arrow keys and Enter to selects and buttons', async () => {
+    const { input, last, of } = await setup();
+    await type(input, 'x');
+    await hostSend({
+      type: 'results', requestId: last('search').requestId, reset: true, done: true, matchCount: 2, fileCount: 1, limitHit: false,
+      matches: [match('a.ts', 1, 'x1', [[0, 1]]), match('a.ts', 5, 'x2', [[0, 1]])],
+    });
+    fireEvent.click(screen.getByText('Module'));
+    await flush(150);
+    fireEvent.keyDown(screen.getByLabelText('Module'), { key: 'ArrowDown' });
+    expect(rows()[0].getAttribute('aria-selected')).toBe('true');
+    fireEvent.keyDown(screen.getByTitle('Pin Window'), { key: 'Enter' });
+    expect(of('open')).toHaveLength(0);
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    expect(rows()[1].getAttribute('aria-selected')).toBe('true');
+  });
+
+  it('re-requests the preview when only the highlight ranges change', async () => {
+    const { input, last, of } = await setup();
+    await type(input, 'alpha');
+    await hostSend({ type: 'results', requestId: last('search').requestId, reset: true, done: true, matchCount: 1, fileCount: 1, limitHit: false, matches: [match('a.ts', 1, 'alpha beta', [[0, 5]])] });
+    await flush(50);
+    await type(input, 'beta');
+    await hostSend({ type: 'results', requestId: last('search').requestId, reset: true, done: true, matchCount: 1, fileCount: 1, limitHit: false, matches: [match('a.ts', 1, 'alpha beta', [[6, 10]])] });
+    await flush(50);
+    expect(of('preview')).toHaveLength(2);
+    expect(last('preview').ranges).toEqual([[10, 14]]);
+  });
+
+  it('opens the previewed file on double-click even before the next preview arrives', async () => {
+    const { input, last } = await setup();
+    await type(input, 'x');
+    await hostSend({
+      type: 'results', requestId: last('search').requestId, reset: true, done: true, matchCount: 2, fileCount: 2, limitHit: false,
+      matches: [match('a.ts', 1, 'x1', [[0, 1]]), match('b.ts', 7, 'x2', [[0, 1]])],
+    });
+    await flush(50);
+    await hostSend({ type: 'preview', requestId: last('preview').requestId, file: '/ws/a.ts', fileName: 'a.ts', dir: '/ws', startLine: 1, focusLine: 1, focusRanges: [[4, 5]], lines: [[{ t: 'x1' }], [{ t: 'two' }]] });
+    fireEvent.keyDown(input, { key: 'ArrowDown' }); // select b.ts; its preview has not arrived yet
+    fireEvent.dblClick(document.querySelector('.code-line[data-line="2"]')!);
+    expect(last('open')).toEqual({ type: 'open', file: '/ws/a.ts', line: 2, column: 0, length: 0 });
+  });
+
   it('shows ripgrep errors', async () => {
     const { input, last } = await setup();
     await type(input, '(');
