@@ -1,7 +1,7 @@
 import { chmodSync, mkdtempSync, rmSync, writeFileSync } from 'fs';
 import { tmpdir } from 'os';
 import * as path from 'path';
-import { afterAll, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { cleanError, listFiles, runTextSearch } from '../../src/services/ripgrepRunner';
 
 describe('cleanError', () => {
@@ -15,8 +15,11 @@ describe('cleanError', () => {
 });
 
 // A fake `rg` executable: prints `stdout`, then `stderr`, and exits with `code`.
-const dir = mkdtempSync(path.join(tmpdir(), 'fake-rg-'));
-afterAll(() => rmSync(dir, { recursive: true, force: true }));
+let dir = '';
+beforeEach(() => {
+  dir = mkdtempSync(path.join(tmpdir(), 'fake-rg-'));
+});
+afterEach(() => rmSync(dir, { recursive: true, force: true }));
 let fakeId = 0;
 function fakeRg(stdout: string, stderr: string, code: number): string {
   const file = path.join(dir, `rg-${++fakeId}.js`);
