@@ -1,6 +1,6 @@
 # IntelliJ Search — Specifications
 
-IntelliJ Search is a VS Code extension that brings IntelliJ IDEA's **Find in Files** and **Search Everywhere › Files** popups to VS Code. The extension host is **TypeScript** on Node; the popups are **Preact** apps rendered in webviews. Text search and file listing are done by **ripgrep**. The extension is packaged as a `.vsix` and published to the VS Code Marketplace and Open VSX.
+IntelliJ Search is a VS Code extension that brings IntelliJ IDEA's **Find in Files** and **Search Everywhere › Files** popups to VS Code. The extension host is **TypeScript** on Node; the popups are **Preact** apps rendered in webviews. Text search and file listing are done by **ripgrep**. The extension is packaged as a `.vsix` and distributed only as an asset of its GitHub releases.
 
 ---
 
@@ -326,7 +326,7 @@ Every user-facing feature has at least one integration test. The host exposes a 
 - **Tests workflow** (push to `main`, every PR): `npm ci`, typecheck, unit tests, UI tests, integration tests under `xvfb-run` against the latest stable VS Code, then `npm run package`.
 - **Common Pull Request Checks**: the shared `repo-commons` workflow (pre-commit checks via prek, CodeQL with `.github/codeql/codeql-config.yml`, Semgrep). It fails on any non-suppressed finding.
 - **Release Please** (push to `main`): maintains the release PR that bumps `package.json` and `CHANGELOG.md` from Conventional Commits. Merging it creates the tag and GitHub release.
-- **Release** (release published, or manual with a tag): packages the VSIX, checks that the `package.json` version matches the tag, uploads the VSIX to the release, and publishes to the VS Code Marketplace (`VSCE_PAT`) and Open VSX (`OVSX_PAT`) when those secrets exist.
+- **Release** (release published, or manual with a tag): packages the VSIX, checks that the `package.json` version matches the tag, and uploads the VSIX to the release. It does not publish to the VS Code Marketplace or Open VSX ([ADR-0009](adr/0009-ci-release-and-versioning.md)).
 - Renovate keeps dependencies and pinned action SHAs current ([ADR-0009](adr/0009-ci-release-and-versioning.md)).
 
 ## 19. Non-functional requirements
