@@ -1,0 +1,158 @@
+/* IntelliJ (new UI) look built on VS Code theme variables. */
+:root {
+  --ij-bg: var(--vscode-editorWidget-background, #2b2d30);
+  --ij-fg: var(--vscode-foreground, #dfe1e5);
+  --ij-muted: var(--vscode-descriptionForeground, #868a91);
+  --ij-border: var(--vscode-widget-border, var(--vscode-editorWidget-border, #393b40));
+  --ij-input-bg: var(--vscode-input-background, #1e1f22);
+  --ij-input-fg: var(--vscode-input-foreground, var(--ij-fg));
+  --ij-focus: var(--vscode-focusBorder, #3574f0);
+  --ij-sel-bg: var(--vscode-quickInputList-focusBackground, var(--vscode-list-activeSelectionBackground, #2e436e));
+  --ij-sel-fg: var(--vscode-quickInputList-focusForeground, var(--vscode-list-activeSelectionForeground, inherit));
+  --ij-hover-bg: var(--vscode-list-hoverBackground, rgba(255, 255, 255, 0.05));
+  --ij-toggle-on-bg: var(--vscode-inputOption-activeBackground, #2e436e);
+  --ij-toggle-on-fg: var(--vscode-inputOption-activeForeground, #fff);
+  --ij-toggle-on-border: var(--vscode-inputOption-activeBorder, transparent);
+  --ij-tab-sel-bg: var(--vscode-toolbar-activeBackground, rgba(255, 255, 255, 0.1));
+  --ij-match-bg: #d29c3e;
+  --ij-match-fg: #1e1f22;
+  --ij-link: var(--vscode-textLink-foreground, #548af7);
+  --ij-error: var(--vscode-errorForeground, #f14c4c);
+  --ij-shadow: var(--vscode-widget-shadow, rgba(0, 0, 0, 0.45));
+  --ij-backdrop: rgba(0, 0, 0, 0.18);
+  --ij-radius: 8px;
+}
+body.vscode-light {
+  --ij-match-bg: #f6d36b;
+  --ij-match-fg: #000;
+  --ij-backdrop: rgba(0, 0, 0, 0.06);
+}
+body.vscode-high-contrast, body.vscode-high-contrast-light {
+  --ij-match-bg: transparent;
+  --ij-match-fg: inherit;
+}
+body.vscode-high-contrast mark.hl, body.vscode-high-contrast-light mark.hl {
+  outline: 1px dotted var(--vscode-contrastActiveBorder, #f38518);
+}
+
+* { box-sizing: border-box; }
+html, body, #root { height: 100%; margin: 0; padding: 0; }
+body {
+  color: var(--ij-fg);
+  font-family: var(--vscode-font-family, system-ui, sans-serif);
+  font-size: 13px;
+  overflow: hidden;
+  background: transparent;
+}
+button { font: inherit; color: inherit; }
+
+.backdrop {
+  position: fixed;
+  inset: 0;
+  background: var(--ij-backdrop);
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+}
+
+.dialog {
+  background: var(--ij-bg);
+  border: 1px solid var(--ij-border);
+  border-radius: var(--ij-radius);
+  box-shadow: 0 8px 28px var(--ij-shadow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  min-width: 0;
+}
+
+.icon { width: 16px; height: 16px; flex: none; display: block; }
+
+mark.hl {
+  background: var(--ij-match-bg);
+  color: var(--ij-match-fg);
+  border-radius: 2px;
+}
+
+.icon-button {
+  background: none;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  padding: 2px;
+  cursor: pointer;
+  color: var(--ij-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 22px;
+  height: 22px;
+}
+.icon-button:hover { background: var(--ij-hover-bg); color: var(--ij-fg); }
+.icon-button[aria-pressed='true'] {
+  background: var(--ij-toggle-on-bg);
+  color: var(--ij-toggle-on-fg);
+  border-color: var(--ij-toggle-on-border);
+}
+.text-toggle { font-size: 12px; font-weight: 600; min-width: 24px; }
+
+.search-field {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: var(--ij-input-bg);
+  border: 1px solid var(--ij-focus);
+  border-radius: 4px;
+  margin: 6px 8px;
+  padding: 2px 6px;
+  min-height: 30px;
+}
+.search-field .search-icon { color: var(--ij-muted); }
+.search-field input, .search-field textarea {
+  flex: 1;
+  min-width: 0;
+  background: transparent;
+  border: none;
+  outline: none;
+  color: var(--ij-input-fg);
+  font: inherit;
+  font-size: 14px;
+  padding: 3px 0;
+  resize: none;
+}
+
+.list { overflow-y: auto; outline: none; }
+.row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 24px;
+  padding: 0 8px;
+  margin: 0 6px;
+  border-radius: 4px;
+  white-space: nowrap;
+  cursor: default;
+}
+.row:hover { background: var(--ij-hover-bg); }
+.row.selected { background: var(--ij-sel-bg); color: var(--ij-sel-fg); }
+.muted { color: var(--ij-muted); }
+.ellipsis { overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+.empty { padding: 16px; color: var(--ij-muted); text-align: center; }
+.error { color: var(--ij-error); }
+.link { color: var(--ij-link); background: none; border: none; cursor: pointer; padding: 0; }
+.link:hover { text-decoration: underline; }
+
+select, .combo-input {
+  background: var(--vscode-dropdown-background, var(--ij-input-bg));
+  color: var(--vscode-dropdown-foreground, var(--ij-fg));
+  border: 1px solid var(--vscode-dropdown-border, var(--ij-border));
+  border-radius: 4px;
+  font: inherit;
+  padding: 2px 6px;
+  height: 24px;
+  outline: none;
+}
+.combo-input:focus, select:focus { border-color: var(--ij-focus); }
+
+.select-wrap { position: relative; display: flex; align-items: center; flex: 1; max-width: 420px; }
+.select-wrap select { flex: 1; appearance: none; padding-right: 24px; }
+.select-wrap .chevron { position: absolute; right: 4px; pointer-events: none; color: var(--ij-muted); }

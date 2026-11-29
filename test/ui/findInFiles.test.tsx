@@ -1,0 +1,223 @@
+import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { defaultFindState } from '../../src/shared/defaults';
+import type { FindToHost, TextMatchView } from '../../src/shared/protocol';
+import { countLabel, FindInFilesApp } from '../../webview-ui/findInFiles/App';
+import { flush, hostSend, mockApi, rows } from './helpers';
+
+const match = (file: string, line: number, text: string, ranges: [number, number][]): TextMatchView => ({
+  file: `/ws/${file}`,
+  fileName: file.split('/').pop()!,
+  relPath: file,
+  line,
+  column: ranges[0][0] + 4,
+  text,
+  ranges,
+  lineRanges: ranges.map(([s, e]) => [s + 4, e + 4]),
+});
+
+async function setup(initialQuery?: string, state = defaultFindState()) {
+  const m = mockApi<FindToHost>();
+  render(<FindInFilesApp api={m.api} searchDelay={150} previewDelay={50} />);
+  await flush();
+  await hostSend({ type: 'init', state, folders: [{ name: 'ws', path: '/ws' }, { name: 'other', path: '/other' }], initialQuery });
+  const input = screen.getByLabelText('Search text') as HTMLInputElement;
+  return { ...m, input };
+}
+
+async function type(input: HTMLInputElement, value: string) {
+  fireEvent.input(input, { target: { value } });
+  await flush(150);
+}
+
+beforeEach(() => vi.useFakeTimers());
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+});
+
+describe('Find in Files webview', () => {
+  it('announces readiness on mount', async () => {
+    const { of } = await setup();
+    expect(of('ready')).toHaveLength(1);
+  });
+
+  it('prefills the initial query and searches immediately', async () => {
+    const { input, last } = await setup('infras');
+    expect(input.value).toBe('infras');
+    await flush(150);
+    expect(last('search').options.query).toBe('infras');
+  });
+
+  it('debounces typing into a single search', async () => {
+    const { input, of } = await setup();
+    fireEvent.input(input, { target: { value: 'i' } });
+    await flush(50);
+    fireEvent.input(input, { target: { value: 'in' } });
+    await flush(50);
+    fireEvent.input(input, { target: { value: 'inf' } });
+    await flush(150);
+    const searches = of('search').filter((s) => s.options.query);
+    expect(searches.map((s) => s.options.query)).toEqual(['inf']);
+  });
+
+  it('toggles case / words / regex with buttons and Alt shortcuts', async () => {
+    const { input, last } = await setup();
+    await type(input, 'foo');
+    fireEvent.click(screen.getByTitle('Match Case (Alt+C)'));
+    await flush(150);
+    expect(last('search').options.caseSensitive).toBe(true);
+    fireEvent.keyDown(input, { key: 'w', altKey: true });
+    fireEvent.keyDown(input, { key: 'x', altKey: true });
+    await flush(150);
+    expect(last('search').options).toMatchObject({ caseSensitive: true, wholeWord: true, regex: true });
+    expect(screen.getByTitle('Regex (Alt+X)').getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('renders streamed results, ignores stale requests and shows counts', async () => {
+    const { input, last } = await setup();
+    await type(input, 'infra');
+    const id = last('search').requestId;
+    await hostSend({ type: 'results', requestId: id - 1, matches: [match('stale.txt', 1, 'stale', [[0, 1]])], reset: true, done: true, matchCount: 1, fileCount: 1, limitHit: false });
+    expect(screen.queryByText('stale')).toBeNull();
+    await hostSend({ type: 'results', requestId: id, matches: [match('a.yaml', 3, '- infra one', [[2, 7]])], reset: true, done: false, matchCount: 1, fileCount: 1, limitHit: false });
+    await hostSend({ type: 'results', requestId: id, matches: [match('b.md', 9, 'infra two', [[0, 5]])], reset: false, done: false, matchCount: 2, fileCount: 2, limitHit: false });
+    await hostSend({ type: 'results', requestId: id, matches: [], reset: false, done: true, matchCount: 2, fileCount: 2, limitHit: false });
+    const rowEls = rows();
+    expect(rowEls).toHaveLength(2);
+    expect(rowEls[0].querySelector('mark.hl')?.textContent).toBe('infra');
+    expect(rowEls[0].textContent).toContain('a.yaml 3');
+    expect(screen.getByTestId('count').textContent).toBe('2 matches in 2 files');
+  });
+
+  it('navigates with the keyboard, requests previews and opens on Enter', async () => {
+    const { input, last, of } = await setup();
+    await type(input, 'x');
+    const id = last('search').requestId;
+    await hostSend({
+      type: 'results', requestId: id, reset: true, done: true, matchCount: 3, fileCount: 2, limitHit: false,
+      matches: [match('a.ts', 1, 'x1', [[0, 1]]), match('a.ts', 5, 'x2', [[0, 1]]), match('b.ts', 2, 'x3', [[0, 1]])],
+    });
+    await flush(50);
+    expect(last('preview')).toMatchObject({ file: '/ws/a.ts', line: 1, ranges: [[4, 5]] });
+
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    fireEvent.keyDown(input, { key: 'ArrowDown' });
+    fireEvent.keyDown(input, { key: 'ArrowDown' }); // clamps at the end
+    await flush(50);
+    expect(rows()[2].getAttribute('aria-selected')).toBe('true');
+    expect(last('preview')).toMatchObject({ file: '/ws/b.ts', line: 2 });
+    expect(of('preview')).toHaveLength(2); // intermediate selection debounced away
+
+    fireEvent.keyDown(input, { key: 'Enter' });
+    expect(last('open')).toEqual({ type: 'open', file: '/ws/b.ts', line: 2, column: 4, length: 1 });
+  });
+
+  it('renders the preview with the focus line and match', async () => {
+    const { input, last } = await setup();
+    await type(input, 'needle');
+    await hostSend({ type: 'results', requestId: last('search').requestId, reset: true, done: true, matchCount: 1, fileCount: 1, limitHit: false, matches: [match('a.ts', 2, 'needle', [[0, 6]])] });
+    await flush(50);
+    const req = last('preview');
+    await hostSend({
+      type: 'preview', requestId: req.requestId, file: '/ws/a.ts', fileName: 'a.ts', dir: '/ws', startLine: 1, focusLine: 2,
+      focusRanges: [[4, 10]], lines: [[{ t: 'line one' }], [{ t: 'let ', c: '#f00' }, { t: 'needle = 1' }]],
+    });
+    const focus = document.querySelector('.focus-line')!;
+    expect(focus.querySelector('.gutter')?.textContent).toBe('2');
+    expect(focus.querySelector('.preview-match')?.textContent).toBe('needle');
+    expect(document.querySelector('.preview-file')?.textContent).toBe('a.ts');
+  });
+
+  it('closes on Escape and opens the find window on Ctrl+Enter', async () => {
+    const { input, last, of } = await setup();
+    await type(input, 'q');
+    fireEvent.keyDown(input, { key: 'Enter', ctrlKey: true });
+    expect(last('openInFindWindow')).toMatchObject({ options: { query: 'q' }, newTab: false });
+    fireEvent.click(screen.getByLabelText('Open results in new tab', { exact: false }));
+    fireEvent.click(screen.getByText('Open in Find Window'));
+    expect(last('openInFindWindow').newTab).toBe(true);
+    fireEvent.keyDown(input, { key: 'Escape' });
+    expect(of('close')).toHaveLength(1);
+  });
+
+  it('switches scopes', async () => {
+    const { input, last } = await setup();
+    await type(input, 'q');
+    fireEvent.click(screen.getByText('Module'));
+    await flush(150);
+    expect(last('search').options.scope).toEqual({ kind: 'module', folder: '/ws' });
+    fireEvent.change(screen.getByLabelText('Module'), { target: { value: '/other' } });
+    await flush(150);
+    expect(last('search').options.scope).toEqual({ kind: 'module', folder: '/other' });
+
+    fireEvent.click(screen.getByText('Directory'));
+    await flush(150);
+    expect(last('search').options.scope).toEqual({ kind: 'directory', path: '/ws', recursive: true });
+    fireEvent.click(screen.getByTitle('Recursive'));
+    await flush(150);
+    expect(last('search').options.scope).toMatchObject({ recursive: false });
+    fireEvent.click(screen.getByTitle('Browse…'));
+    expect(last('pickDirectory')).toBeTruthy();
+    await hostSend({ type: 'directoryPicked', path: '/picked' });
+    await flush(150);
+    expect(last('search').options.scope).toEqual({ kind: 'directory', path: '/picked', recursive: false });
+
+    fireEvent.click(screen.getByText('Scope'));
+    await flush(150);
+    expect(last('search').options.scope).toEqual({ kind: 'scope', which: 'openFiles' });
+    fireEvent.change(screen.getByLabelText('Scope'), { target: { value: 'currentFile' } });
+    await flush(150);
+    expect(last('search').options.scope).toEqual({ kind: 'scope', which: 'currentFile' });
+  });
+
+  it('applies the file mask only when enabled', async () => {
+    const { input, last } = await setup();
+    await type(input, 'q');
+    expect(last('search').options.mask).toBeNull();
+    fireEvent.click(screen.getByLabelText('File mask'));
+    await flush(150);
+    expect(last('search').options.mask).toBe('*.ts');
+    fireEvent.change(screen.getByLabelText('File mask pattern'), { target: { value: '*.py' } });
+    await flush(150);
+    expect(last('search').options.mask).toBe('*.py');
+    await flush(300);
+    expect(last('state').state.maskHistory[0]).toBe('*.py');
+  });
+
+  it('shows ripgrep errors', async () => {
+    const { input, last } = await setup();
+    await type(input, '(');
+    await hostSend({ type: 'results', requestId: last('search').requestId, matches: [], reset: true, done: true, matchCount: 0, fileCount: 0, limitHit: false, error: 'Invalid regex: unclosed group' });
+    expect(screen.getByRole('alert').textContent).toContain('unclosed group');
+  });
+
+  it('switches to a multi-line input', async () => {
+    const { input } = await setup();
+    fireEvent.click(screen.getByTitle('New Line (multi-line search)'));
+    await flush();
+    expect(screen.getByLabelText('Search text').tagName).toBe('TEXTAREA');
+    void input;
+  });
+
+  it('reports focus loss and persists state', async () => {
+    const { input, of, last } = await setup();
+    fireEvent.blur(window);
+    expect(of('focusLost')).toHaveLength(1);
+    fireEvent.click(screen.getByTitle('Pin Window'));
+    await type(input, 'abc');
+    await flush(300);
+    expect(last('state').state).toMatchObject({ pinned: true, options: { query: 'abc' } });
+  });
+});
+
+describe('countLabel', () => {
+  const s = { matchCount: 0, fileCount: 0, done: false, limitHit: false };
+  it('formats states', () => {
+    expect(countLabel(s, '')).toBe('');
+    expect(countLabel(s, 'q')).toBe('Searching…');
+    expect(countLabel({ ...s, done: true }, 'q')).toBe('No matches');
+    expect(countLabel({ ...s, done: true, matchCount: 1, fileCount: 1 }, 'q')).toBe('1 match in 1 file');
+    expect(countLabel({ ...s, done: true, matchCount: 2000, fileCount: 40, limitHit: true }, 'q')).toBe('2000+ matches in 40 files');
+  });
+});

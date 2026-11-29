@@ -1,0 +1,4 @@
+{
+  "intellijSearch.closeOnFocusLoss": false,
+  "files.exclude": { "**/excluded-by-setting": true }
+}
