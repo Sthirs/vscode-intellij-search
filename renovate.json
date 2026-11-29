@@ -69,6 +69,14 @@
       "minimumReleaseAge": "7 days",
       "groupName": "VS Code API",
       "automerge": false
+    },
+    {
+      "description": "The custom manager updates engines.vscode together with @types/vscode; disable the native npm engines.vscode dependency so it never gets a PR of its own.",
+      "matchManagers": ["npm"],
+      "matchDepTypes": ["engines"],
+      "matchDepNames": ["vscode"],
+      "minimumReleaseAge": "7 days",
+      "enabled": false
     }
   ]
 }
