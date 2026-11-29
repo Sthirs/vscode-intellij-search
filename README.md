@@ -11,6 +11,8 @@ IntelliJ IDEA-style search popups for VS Code:
 On macOS the shortcuts use `Cmd`.
 
 ## Install
+Requires **VS Code 1.146 or later**. The extension targets only the newest VS Code: see [Supported versions](#supported-versions).
+
 Build the package and install it:
 ```bash
 npm install
@@ -70,7 +72,16 @@ To find out what else uses a key, open **Preferences: Open Keyboard Shortcuts**,
 ## Limitations
 VS Code has no API for floating windows. Each popup is therefore a webview that opens as an editor tab, styled as a centered dialog. It closes on `Esc`, on selection, or when focus moves elsewhere in VS Code.
 
+## Supported versions
+The extension supports only the newest VS Code. Keep these versions in step:
+
+| Item | Value | Rule |
+|---|---|---|
+| `engines.vscode` and `@types/vscode` | `^1.146.0` | Must be equal. Renovate bumps both in one PR, which needs manual approval. |
+| Node (`.nvmrc`, CI, `@types/node`, esbuild `target`) | 24 | The Node version inside VS Code. Change them all by hand when VS Code changes its Node major (see the VS Code release notes). |
+
 ## Development
+Use Node 24 (`nvm use` reads `.nvmrc`).
 ```bash
 npm install
 npm run build          # esbuild → dist/

@@ -10,10 +10,14 @@ jobs:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
-          node-version: 22
+          # Same Node major as VS Code's extension host (see .nvmrc).
+          node-version-file: .nvmrc
           cache: npm
       - run: npm ci
       - run: npm run typecheck
       - run: npm run test:unit
       - run: npm run test:ui
+      # Downloads the latest stable VS Code.
       - run: xvfb-run -a npm run test:integration
+      # vsce fails if @types/vscode is newer than engines.vscode.
+      - run: npm run package

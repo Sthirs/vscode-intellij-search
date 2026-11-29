@@ -6,7 +6,7 @@
   "publisher": "sthirs",
   "license": "MIT",
   "engines": {
-    "vscode": "^1.100.0"
+    "vscode": "^1.146.0"
   },
   "categories": [
     "Other"
@@ -84,8 +84,8 @@
   "devDependencies": {
     "@testing-library/preact": "^3.2.6",
     "@types/mocha": "^10.0.10",
-    "@types/node": "^26.6.11",
-    "@types/vscode": "^1.100.0",
+    "@types/node": "^24.19.4",
+    "@types/vscode": "^1.146.0",
     "@vscode/test-cli": "^0.0.15",
     "@vscode/test-electron": "^3.1.0",
     "@vscode/vsce": "^4.1.1",
