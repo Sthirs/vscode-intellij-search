@@ -97,7 +97,8 @@ Both popups share these rules (`src/webview/PopupPanel.ts`):
   - `intellijSearch.closeOnFocusLoss` is `true`;
   - the popup is not pinned;
   - the host is not showing a native dialog for the popup (e.g. the directory picker);
-  - 150 ms after the blur, the VS Code window itself still has focus — switching to another OS window does not close the popup.
+  - 150 ms after the blur, the VS Code window itself still has focus — switching to another OS window does not close the popup;
+  - focus has not returned to the popup within those 150 ms (the webview reports this with `focusRegained`).
 - The pin button toggles *pinned*. The pinned state is persisted ([§12](#12-persisted-state)).
 - Errors thrown while handling a webview message are logged and shown as `IntelliJ Search: <message>` error notifications. They never crash the popup.
 - `↑/↓` move the selection, `PgUp/PgDn` move it by 10 rows.
@@ -116,12 +117,13 @@ Both popups share these rules (`src/webview/PopupPanel.ts`):
 | Regex (`.*`) | `Alt+X` (also `Alt+R`) | Query is a ripgrep regular expression. Off = fixed string. |
 
 - **Clear** empties the query.
-- **Multi-line** switches the input to a textarea. A query containing a newline is searched in ripgrep multiline mode. In multi-line mode `Enter` inserts a newline.
+- **Multi-line** switches the input to a textarea. A query containing a newline — or, with Regex on, a `\n` escape — is searched in ripgrep multiline mode. In multi-line mode `Enter` inserts a newline.
+- With Regex on, `$` also matches before a `\r\n` line ending (ripgrep `--crlf`).
 
 ### 5.2 File mask
 
-- The *File mask* checkbox enables the mask; unchecked means `mask: null`.
-- The mask is split on `,` and `;`. Each part is trimmed; empty parts are ignored.
+- The *File mask* checkbox enables the mask; unchecked means `mask: null`. Clearing the mask text keeps the mask enabled and editable (an empty mask matches all files).
+- The mask is split on `,` and `;` outside `{…}` alternatives and `[…]` classes, so `*.{ts,tsx}` is one glob. Each part is trimmed; empty parts are ignored.
 - A part starting with `!` excludes files.
 - Parts are globs, like in IntelliJ: `Makefile` matches exactly. A bare extension such as `.py` is short for `*.py`.
 - The mask history keeps the 10 most recent distinct masks. It starts with `*.ts`, `*.py`, `*.yaml`, `*.json`, `*.md`.
@@ -154,7 +156,7 @@ All scopes apply `.gitignore` (when `intellijSearch.respectGitignore` is on), `f
 | Open in Find Window | `Ctrl+Enter` / `Cmd+Enter`, button | Closes the popup and runs the same search in VS Code's Search view (`workbench.action.findInFiles`). |
 | Open results in new tab | checkbox | With it checked, *Open in Find Window* opens a Search Editor (`search.action.openNewEditor`) instead. |
 
-*Open in Find Window* maps the options as follows: query, regex, case and whole word are copied; the mask's positive globs become `filesToInclude` and its negated globs `filesToExclude`; Module and Directory scopes prefix the include globs with the directory (`<dir>/**/<glob>` recursive, `<dir>/<glob>` not); *Open Files* sets `onlyOpenEditors`; *Current File* includes only that file.
+*Open in Find Window* maps the options as follows: query, regex, case and whole word are copied; the mask's positive globs become `filesToInclude` and its negated globs `filesToExclude`; Module and Directory scopes prefix the include globs with the directory (`<dir>/**/<glob>` recursive, `<dir>/<glob>` not); a non-recursive Directory scope also adds `<dir>/*/*` to `filesToExclude`, because VS Code extends include globs to their descendants; *Open Files* sets `onlyOpenEditors` (also for a Search Editor); *Current File* includes only that file, and does nothing when there is no current file on disk.
 
 ## 6. Search Everywhere
 
@@ -273,8 +275,8 @@ All host ↔ webview messages are discriminated unions (`type` field) in `src/sh
 
 | Popup | Webview → host | Host → webview |
 | --- | --- | --- |
-| Find in Files | `ready`, `search`, `preview`, `open`, `openInFindWindow`, `pickDirectory`, `state`, `close`, `focusLost` | `init`, `results`, `preview`, `directoryPicked`, `reopen` |
-| Search Everywhere | `ready`, `search`, `open`, `state`, `close`, `focusLost` | `init`, `results`, `reopen` |
+| Find in Files | `ready`, `search`, `preview`, `open`, `openInFindWindow`, `pickDirectory`, `state`, `close`, `focusLost`, `focusRegained` | `init`, `results`, `preview`, `directoryPicked`, `reopen` |
+| Search Everywhere | `ready`, `search`, `open`, `state`, `close`, `focusLost`, `focusRegained` | `init`, `results`, `reopen` |
 
 - The webview sends `ready` once mounted; the host answers with `init` (saved state, workspace folders or icon fonts, and the initial query).
 - Every `search` and `preview` carries a `requestId`. The host echoes it; the webview ignores responses for older ids.
@@ -284,9 +286,9 @@ All host ↔ webview messages are discriminated unions (`type` field) in `src/sh
 ## 14. ripgrep
 
 - **Location** (first existing wins): `intellijSearch.ripgrepPath`; VS Code's bundled `@vscode/ripgrep` or `@vscode/ripgrep-universal` under `vscode.env.appRoot` (`node_modules.asar.unpacked`, then `node_modules`); `rg` on `PATH` ([ADR-0003](adr/0003-ripgrep-search-engine.md)). The result is cached until the setting changes.
-- **Common arguments:** `--no-config --hidden --no-require-git -g '!.git/'`, plus `-g '!<glob>'` for each `files.exclude` / `search.exclude` glob, and `--no-ignore` when `respectGitignore` is off.
-- **Text search:** `--json --max-filesize 20M`, `--case-sensitive` or `--ignore-case`, `--fixed-strings` unless regex, `--word-regexp` for words, `--multiline` when the query contains a newline, `-g` per mask glob, `--max-depth 1` for non-recursive directories, then `-e <query> -- <paths>`.
-- **File listing:** `--files` with the common arguments, run with the workspace folder as working directory.
+- **Common arguments:** `--no-config --hidden --no-require-git -g '!.git/'`, plus `-g '!<glob>'` for each `files.exclude` / `search.exclude` glob (`search.exclude` overrides `files.exclude` for the same glob; only `true` entries exclude), and `--no-ignore` when `respectGitignore` is off.
+- **Text search:** `--json --max-filesize 20M`, `--case-sensitive` or `--ignore-case`, `--fixed-strings` unless regex, `--word-regexp` for words, `--multiline` when the query contains a newline (or, for a regex, a `\n` escape), `--crlf` for a regex, `-g` per mask glob placed before the exclusion globs so that settings exclusions win, `--max-depth 1` for non-recursive directories, then `-e <query> -- <paths>`.
+- **File listing:** `--files` with the common arguments, run with the workspace folder as working directory. Exit code 2 with no files listed is an error; with files listed it is a partial listing and is kept.
 - ripgrep is spawned with an argument array, never through a shell.
 - JSON output is parsed incrementally; byte offsets are converted to UTF-16 offsets; non-UTF-8 paths and lines (`bytes` fields) are decoded from base64.
 
