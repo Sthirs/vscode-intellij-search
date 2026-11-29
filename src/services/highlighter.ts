@@ -162,8 +162,14 @@ async function readText(file: string): Promise<{ text: string; version: string }
     const stat = await handle.stat();
     const size = Math.min(stat.size, MAX_FILE_BYTES);
     const buf = Buffer.alloc(size);
-    const { bytesRead } = await handle.read(buf, 0, size, 0);
-    return { text: buf.subarray(0, bytesRead).toString('utf8'), version: `${stat.mtimeMs}` };
+    // A read may return fewer bytes than asked without being at EOF (e.g. network file systems).
+    let offset = 0;
+    while (offset < size) {
+      const { bytesRead } = await handle.read(buf, offset, size - offset, offset);
+      if (bytesRead === 0) break;
+      offset += bytesRead;
+    }
+    return { text: buf.subarray(0, offset).toString('utf8'), version: `${stat.mtimeMs}` };
   } finally {
     await handle.close();
   }
