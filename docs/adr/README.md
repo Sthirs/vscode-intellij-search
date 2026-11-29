@@ -10,8 +10,9 @@ are binding.
 2. Fill in context, decision, alternatives, sources and consequences. Set status `proposed`.
 3. A human reviewer accepts or rejects the ADR. **Only humans change the status.**
 4. Add the ADR to the index below, with its status shown via the colored bullet from the legend.
-5. A decision is changed by a *new* ADR that supersedes the old one — never by editing an
-   accepted ADR.
+5. An accepted ADR may be revised in place, through a reviewed PR, when its decision is refined
+   or changed (see [`AGENTS.md` §3](../../AGENTS.md#3-adr-rules)). A decision that is replaced
+   outright gets a *new* ADR that supersedes the old one.
 6. **ADR numbers are permanent.** Never renumber, delete, or merge ADRs — other ADRs, commits
    (`Implements ADR-NNNN`), and code may reference a number. Superseded ADRs stay as historical
    record (status `superseded by ADR-NNNN`).

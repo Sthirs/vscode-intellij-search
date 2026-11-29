@@ -42,14 +42,17 @@ index: [`docs/adr/README.md`](docs/adr/README.md). Template:
 These rules are **binding**:
 
 1. **Accepted ADRs are binding** — for humans and coding agents alike.
-2. **Never edit an accepted ADR** — supersede it with a new ADR
-   (status `superseded by ADR-NNNN`).
+2. **Accepted ADRs may be revised in place** when a decision is refined or
+   changed: update the text, the Date and the index title, move a dropped option
+   to *Alternatives considered*, and give the reason in the commit or PR.
+   Supersede with a new ADR (status `superseded by ADR-NNNN`) only when the
+   decision is replaced outright and the old one is worth keeping as history.
 3. **Never reference an ADR number that does not exist yet.** Write the topic in
    the Consequences section; cite the number only after the file exists.
 4. **Only humans change ADR status** (`proposed` → `accepted` / `rejected` /
    `superseded`).
 5. **ADR numbers are permanent.** Never renumber, delete, or merge ADRs.
-   Supersede, do not consolidate. Superseded ADRs stay as historical record.
+   Superseded ADRs stay as historical record.
 6. **Cite your sources.** Every ADR must capture what informed the decision
    (spec section, prior ADR, external reference) — per the template's Sources section.
 
@@ -115,8 +118,8 @@ These rules are **binding**:
 
 Quick rules to follow on every change:
 
-- **Do not edit accepted ADRs.** Do not fabricate ADR numbers. Do not change
-  ADR status.
+- **Revise accepted ADRs only through a reviewed PR.** Do not fabricate ADR
+  numbers. Do not change ADR status.
 - **Verify before declaring work done:**
   1. `npm run typecheck` — must pass.
   2. `npm run test:unit && npm run test:ui` — must pass.
