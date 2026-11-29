@@ -118,7 +118,7 @@ const FOLDER_NAMES = { folderGithub: ['.github'], excludeRoot: ['node_modules'] 
 /** Downloads one SVG and prepends where it came from (not every upstream file has a licence header). */
 async function download(upstream) {
   const res = await fetch(`${BASE}/${upstream}.svg`);
-  if (!res.ok) throw new Error(`${upstream}.svg: HTTP ${res.status}`);
+  if (!res.ok) throw Object.assign(new Error(`${upstream}.svg: HTTP ${res.status}`), { status: res.status });
   const svg = (await res.text()).trim();
   // The icons ship in the VSIX: refuse anything that is not a plain SVG.
   if (!/<svg[\s>]/i.test(svg) || /<script|\son\w+\s*=/i.test(svg)) throw new Error(`${upstream}.svg: unexpected content`);
@@ -132,7 +132,9 @@ async function fetchPair(id, upstream, dir) {
   let dark = light;
   try {
     dark = await download(`${upstream}_dark`);
-  } catch {
+  } catch (err) {
+    // Only a missing file means "no dark variant"; anything else must fail the refresh.
+    if (err.status !== 404) throw err;
     console.warn(`no dark variant for ${upstream}, using the light one`);
   }
   // Downloading these SVGs from the pinned upstream commit is this script's purpose; download() validates them.

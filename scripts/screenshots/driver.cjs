@@ -8,7 +8,7 @@
 // captures go through the Chrome DevTools Protocol of the window, because the
 // popups are webviews that only see real input events.
 // ---------------------------------------------------------------------------
-const { statSync, writeFileSync } = require('node:fs');
+const { writeFileSync } = require('node:fs');
 const { join } = require('node:path');
 const vscode = require('vscode');
 
@@ -23,6 +23,8 @@ const HEIGHT = 1000;
 const MIN_BYTES = 20_000;
 /** The `check-added-large-files` pre-commit hook rejects anything above 500 KB. */
 const MAX_BYTES = 500_000;
+/** How long a CDP call may wait for its response. */
+const CDP_TIMEOUT_MS = 30_000;
 
 const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 
@@ -45,19 +47,37 @@ async function connect(url) {
   });
   let nextId = 0;
   const pending = new Map();
+  let closed = null;
+  /** Settles every outstanding call, so no caller waits on a dead connection. */
+  const failAll = (error) => {
+    closed ??= error;
+    for (const call of pending.values()) {
+      clearTimeout(call.timer);
+      call.fail(error);
+    }
+    pending.clear();
+  };
+  socket.onclose = () => failAll(new Error(`CDP connection to ${url} closed`));
+  socket.onerror = () => failAll(new Error(`CDP connection to ${url} failed`));
   socket.onmessage = (event) => {
     const message = JSON.parse(event.data);
     const call = pending.get(message.id);
     if (!call) return;
     pending.delete(message.id);
+    clearTimeout(call.timer);
     if (message.error) call.fail(new Error(`${call.method}: ${message.error.message}`));
     else call.done(message.result);
   };
   return {
     send: (method, params = {}) =>
       new Promise((done, fail) => {
+        if (closed) return fail(closed);
         const id = ++nextId;
-        pending.set(id, { method, done, fail });
+        const timer = setTimeout(() => {
+          pending.delete(id);
+          fail(new Error(`${method}: no response in ${CDP_TIMEOUT_MS} ms`));
+        }, CDP_TIMEOUT_MS);
+        pending.set(id, { method, done, fail, timer });
         socket.send(JSON.stringify({ id, method, params }));
       }),
     close: () => socket.close(),
@@ -127,12 +147,13 @@ class Window {
       format: 'png',
       clip: { x: 0, y: top, width: WIDTH, height: HEIGHT - top, scale: 1 },
     });
-    const file = join(OUT_DIR, name);
-    writeFileSync(file, Buffer.from(data, 'base64'));
-    const { size } = statSync(file);
+    const png = Buffer.from(data, 'base64');
+    const size = png.length;
+    // Check before writing, so a rejected capture leaves the committed image alone.
     if (size < MIN_BYTES || size > MAX_BYTES) {
       throw new Error(`${name} is ${size} bytes, outside ${MIN_BYTES}..${MAX_BYTES}`);
     }
+    writeFileSync(join(OUT_DIR, name), png);
     console.log(`  ${name} (${Math.round(size / 1024)} KB)`);
   }
 
