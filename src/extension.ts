@@ -33,6 +33,10 @@ export function activate(context: vscode.ExtensionContext): { __test: TestApi } 
 
   let find: FindInFilesPanel | undefined;
   let everywhere: SearchEverywherePanel | undefined;
+  // Every popup command bumps this, so a Search Everywhere creation still awaiting its icon roots
+  // can tell it was superseded (at most one popup is open at a time).
+  let popupGeneration = 0;
+  let deactivated = false;
 
   // Warm the project index in the background so the first Ctrl+Shift+P is instant.
   if (vscode.workspace.workspaceFolders?.length) {
@@ -41,6 +45,7 @@ export function activate(context: vscode.ExtensionContext): { __test: TestApi } 
 
   context.subscriptions.push(
     vscode.commands.registerCommand('intellijSearch.findInFiles', () => {
+      popupGeneration++;
       const selection = selectedText(vscode.window.activeTextEditor);
       if (find && !find.isDisposed) {
         find.reopen(selection);
@@ -54,18 +59,21 @@ export function activate(context: vscode.ExtensionContext): { __test: TestApi } 
       );
     }),
     vscode.commands.registerCommand('intellijSearch.searchEverywhere', async () => {
+      const generation = ++popupGeneration;
       if (everywhere && !everywhere.isDisposed) {
         everywhere.reopen();
         return;
       }
       find?.dispose();
+      const roots = await icons.resourceRoots();
+      if (generation !== popupGeneration || deactivated) return; // superseded by a later popup command
       everywhere = new SearchEverywherePanel(
         context.extensionUri,
         { memento: context.workspaceState, index, icons, recent, deps },
-        await icons.resourceRoots(),
+        roots,
       );
     }),
-    { dispose: () => (find?.dispose(), everywhere?.dispose()) },
+    { dispose: () => ((deactivated = true), find?.dispose(), everywhere?.dispose()) },
   );
 
   return {

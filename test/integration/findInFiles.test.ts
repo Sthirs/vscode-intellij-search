@@ -190,6 +190,44 @@ suite('Find in Files', () => {
     assert.strictEqual((calls[0][1] as { isRegexp: boolean }).isRegexp, false);
   });
 
+  test('Open in new tab keeps the Open Files restriction', async () => {
+    const calls: unknown[][] = [];
+    const original = api.deps.executeCommand;
+    api.deps.executeCommand = async (...args: unknown[]) => void calls.push(args);
+    try {
+      await panel.dispatch({ type: 'openInFindWindow', newTab: true, options: { ...base, scope: { kind: 'scope', which: 'openFiles' } } });
+    } finally {
+      api.deps.executeCommand = original;
+    }
+    assert.strictEqual(calls[0][0], 'search.action.openNewEditor');
+    assert.strictEqual((calls[0][1] as { onlyOpenEditors: boolean }).onlyOpenEditors, true);
+  });
+
+  test('Open in Find Window does nothing for Current File without a file on disk', async () => {
+    panel.dispose();
+    await vscode.window.showTextDocument(await vscode.workspace.openTextDocument({ content: 'untitled' }));
+    await vscode.commands.executeCommand('intellijSearch.findInFiles');
+    panel = api.findInFiles()!;
+    const calls: unknown[][] = [];
+    const original = api.deps.executeCommand;
+    api.deps.executeCommand = async (...args: unknown[]) => void calls.push(args);
+    try {
+      await panel.dispatch({ type: 'openInFindWindow', newTab: false, options: { ...base, scope: { kind: 'scope', which: 'currentFile' } } });
+    } finally {
+      api.deps.executeCommand = original;
+    }
+    assert.strictEqual(calls.length, 0, 'must not fall back to a workspace-wide search');
+    assert.ok(!panel.isDisposed);
+    await vscode.commands.executeCommand('workbench.action.revertAndCloseActiveEditor');
+  });
+
+  test('focus returning to the popup cancels the focus-loss close', async () => {
+    await panel.dispatch({ type: 'focusLost' });
+    await panel.dispatch({ type: 'focusRegained' });
+    await new Promise((r) => setTimeout(r, 300));
+    assert.ok(!panel.isDisposed);
+  });
+
   test('re-running the command reuses the open popup', async () => {
     await vscode.commands.executeCommand('intellijSearch.findInFiles');
     assert.strictEqual(api.findInFiles(), panel);

@@ -25,6 +25,7 @@ export abstract class PopupPanel<ToHost extends { type: string }, ToWebview> imp
   /** While true, focus loss doesn't close the popup (e.g. a folder picker is open). */
   protected suppressFocusLoss = false;
   private disposed = false;
+  private focusLossTimer: NodeJS.Timeout | undefined;
   private readonly disposeEmitter = new vscode.EventEmitter<void>();
   private readonly postEmitter = new vscode.EventEmitter<ToWebview>();
   protected readonly disposables: vscode.Disposable[] = [];
@@ -79,6 +80,9 @@ export abstract class PopupPanel<ToHost extends { type: string }, ToWebview> imp
         case 'focusLost':
           this.onFocusLost();
           return;
+        case 'focusRegained':
+          this.cancelFocusLoss();
+          return;
         default:
           await this.handle(msg);
       }
@@ -92,10 +96,18 @@ export abstract class PopupPanel<ToHost extends { type: string }, ToWebview> imp
 
   private onFocusLost(): void {
     if (this.pinned || this.suppressFocusLoss || !readConfig().closeOnFocusLoss) return;
-    // Ignore focus loss caused by switching to another OS window (alt-tab, native dialogs).
-    setTimeout(() => {
+    // Ignore focus loss caused by switching to another OS window (alt-tab, native dialogs),
+    // and cancel it when focus returns to the popup in time (`focusRegained`).
+    this.cancelFocusLoss();
+    this.focusLossTimer = setTimeout(() => {
+      this.focusLossTimer = undefined;
       if (!this.disposed && vscode.window.state.focused && !this.pinned && !this.suppressFocusLoss) this.dispose();
     }, 150);
+  }
+
+  private cancelFocusLoss(): void {
+    if (this.focusLossTimer) clearTimeout(this.focusLossTimer);
+    this.focusLossTimer = undefined;
   }
 
   private html(): string {
@@ -130,6 +142,7 @@ export abstract class PopupPanel<ToHost extends { type: string }, ToWebview> imp
   dispose(): void {
     if (this.disposed) return;
     this.disposed = true;
+    this.cancelFocusLoss();
     this.disposeEmitter.fire();
     for (const d of this.disposables) d.dispose();
     this.panel.dispose();

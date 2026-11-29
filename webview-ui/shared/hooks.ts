@@ -15,14 +15,21 @@ export function useHostMessages<T>(handler: (msg: T) => void): void {
   }, []);
 }
 
-/** Post `focusLost` when the webview loses focus. */
-export function useFocusLoss(onLost: () => void): void {
-  const ref = useRef(onLost);
-  ref.current = onLost;
+/** Report when the webview loses focus and when focus returns to it. */
+export function useFocusLoss(onLost: () => void, onRegained: () => void): void {
+  const lost = useRef(onLost);
+  const regained = useRef(onRegained);
+  lost.current = onLost;
+  regained.current = onRegained;
   useEffect(() => {
-    const listener = () => ref.current();
-    window.addEventListener('blur', listener);
-    return () => window.removeEventListener('blur', listener);
+    const onBlur = () => lost.current();
+    const onFocus = () => regained.current();
+    window.addEventListener('blur', onBlur);
+    window.addEventListener('focus', onFocus);
+    return () => {
+      window.removeEventListener('blur', onBlur);
+      window.removeEventListener('focus', onFocus);
+    };
   }, []);
 }
 

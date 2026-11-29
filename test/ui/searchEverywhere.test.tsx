@@ -160,6 +160,8 @@ describe('Search Everywhere webview', () => {
     fireEvent.blur(window);
     expect(of('close')).toHaveLength(1);
     expect(of('focusLost')).toHaveLength(1);
+    fireEvent.focus(window);
+    expect(of('focusRegained')).toHaveLength(1);
   });
 });
 

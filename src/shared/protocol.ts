@@ -84,7 +84,8 @@ export type FindToHost =
   | { type: 'pickDirectory' }
   | { type: 'state'; state: FindUiState }
   | { type: 'close' }
-  | { type: 'focusLost' };
+  | { type: 'focusLost' }
+  | { type: 'focusRegained' };
 
 export type FindToWebview =
   | { type: 'init'; state: FindUiState; folders: WorkspaceFolderView[]; initialQuery?: string }
@@ -144,7 +145,8 @@ export type SeToHost =
   | { type: 'open'; id: string; isFolder: boolean; split: boolean; query: string }
   | { type: 'state'; state: SearchEverywhereState }
   | { type: 'close' }
-  | { type: 'focusLost' };
+  | { type: 'focusLost' }
+  | { type: 'focusRegained' };
 
 export type SeToWebview =
   | { type: 'init'; state: SearchEverywhereState; fonts: FontFaceView[] }

@@ -110,7 +110,10 @@ export function FindInFilesApp({ api, searchDelay = 150, previewDelay = 60 }: Fi
     }
   });
 
-  useFocusLoss(() => api.postMessage({ type: 'focusLost' }));
+  useFocusLoss(
+    () => api.postMessage({ type: 'focusLost' }),
+    () => api.postMessage({ type: 'focusRegained' }),
+  );
   // Announce readiness only once the message listener above is attached.
   useEffect(() => api.postMessage({ type: 'ready' }), []);
 

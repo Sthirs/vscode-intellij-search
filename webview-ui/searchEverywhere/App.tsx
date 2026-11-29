@@ -88,7 +88,10 @@ export function SearchEverywhereApp({ api, searchDelay = 40, dirBudget = 60 }: S
         return;
     }
   });
-  useFocusLoss(() => api.postMessage({ type: 'focusLost' }));
+  useFocusLoss(
+    () => api.postMessage({ type: 'focusLost' }),
+    () => api.postMessage({ type: 'focusRegained' }),
+  );
   useEffect(() => api.postMessage({ type: 'ready' }), []);
 
   useEffect(() => {

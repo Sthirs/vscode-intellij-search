@@ -204,6 +204,8 @@ describe('Find in Files webview', () => {
     const { input, of, last } = await setup();
     fireEvent.blur(window);
     expect(of('focusLost')).toHaveLength(1);
+    fireEvent.focus(window);
+    expect(of('focusRegained')).toHaveLength(1);
     fireEvent.click(screen.getByTitle('Pin Window'));
     await type(input, 'abc');
     await flush(300);

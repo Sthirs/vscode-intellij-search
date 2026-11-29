@@ -172,11 +172,15 @@ export class FindInFilesPanel extends PopupPanel<FindToHost, FindToWebview> {
       native.recursive = scope.recursive;
     }
     if (scope.kind === 'scope' && scope.which === 'openFiles') native.onlyOpenEditors = true;
-    if (scope.kind === 'scope' && scope.which === 'currentFile') native.files = this.resolveScope(options).paths;
+    if (scope.kind === 'scope' && scope.which === 'currentFile') {
+      native.files = this.resolveScope(options).paths;
+      // An empty include would make VS Code search the whole workspace instead.
+      if (!native.files.length) return;
+    }
     const args = buildNativeSearchArgs(options, native);
     this.dispose();
     if (newTab) {
-      const { isRegex, onlyOpenEditors: _onlyOpen, ...rest } = args;
+      const { isRegex, ...rest } = args;
       await this.ctx.deps.executeCommand('search.action.openNewEditor', { ...rest, isRegexp: isRegex, focusResults: true });
     } else {
       await this.ctx.deps.executeCommand('workbench.action.findInFiles', args);

@@ -151,6 +151,36 @@ suite('Search Everywhere', () => {
     }, 'deleted file to leave the index');
   });
 
+  const popupTabs = () =>
+    vscode.window.tabGroups.all
+      .flatMap((g) => g.tabs)
+      .filter((t) => t.input instanceof vscode.TabInputWebview && /intellijSearch\.(searchEverywhere|findInFiles)/.test(t.input.viewType));
+
+  // The tab model updates asynchronously: wait for a popup tab, then let any extra one appear.
+  const settledPopupTabs = async () => {
+    await waitFor(() => popupTabs().length > 0, 'a popup tab');
+    await new Promise((r) => setTimeout(r, 200));
+    return popupTabs().length;
+  };
+
+  test('popup commands issued while Search Everywhere is opening leave one popup', async () => {
+    panel.dispose();
+    await Promise.all([
+      vscode.commands.executeCommand('intellijSearch.searchEverywhere'),
+      vscode.commands.executeCommand('intellijSearch.searchEverywhere'),
+    ]);
+    assert.strictEqual(await settledPopupTabs(), 1);
+    panel = api.searchEverywhere()!;
+    panel.dispose();
+    await Promise.all([
+      vscode.commands.executeCommand('intellijSearch.searchEverywhere'),
+      vscode.commands.executeCommand('intellijSearch.findInFiles'),
+    ]);
+    assert.strictEqual(await settledPopupTabs(), 1);
+    api.searchEverywhere()?.dispose();
+    api.findInFiles()?.dispose();
+  });
+
   test('opening Find in Files closes Search Everywhere', async () => {
     await vscode.commands.executeCommand('intellijSearch.findInFiles');
     assert.ok(panel.isDisposed);
