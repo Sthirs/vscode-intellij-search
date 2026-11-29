@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'preact/hooks';
-import { defaultFindState, pushHistory } from '../../src/shared/defaults';
+import { clampSplitRatio, DEFAULT_SPLIT_RATIO, defaultFindState, MAX_SPLIT_RATIO, MIN_SPLIT_RATIO, pushHistory } from '../../src/shared/defaults';
 import type {
   FindOptions,
   FindScope,
@@ -34,6 +34,8 @@ interface Summary {
 
 const EMPTY_SUMMARY: Summary = { matchCount: 0, fileCount: 0, done: true, limitHit: false };
 const PAGE = 10;
+/** Splitter keyboard step (fraction of the results + preview area). */
+const SPLIT_STEP = 0.05;
 
 type ScopeKind = FindScope['kind'];
 
@@ -60,6 +62,8 @@ export function FindInFilesApp({ api, searchDelay = 150, previewDelay = 60 }: Fi
   const lastPinned = useRef<boolean | undefined>(undefined);
   const inputRef = useRef<HTMLInputElement & HTMLTextAreaElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const bodyRef = useRef<HTMLDivElement>(null);
+  const [dragging, setDragging] = useState(false);
 
   const options = ui.options;
   const setOptions = (patch: Partial<FindOptions>) => setUi((u) => ({ ...u, options: { ...u.options, ...patch } }));
@@ -74,6 +78,7 @@ export function FindInFilesApp({ api, searchDelay = 150, previewDelay = 60 }: Fi
     switch (msg.type) {
       case 'init': {
         const state = { ...defaultFindState(), ...msg.state };
+        state.splitRatio = clampSplitRatio(state.splitRatio);
         if (msg.initialQuery) state.options = { ...state.options, query: msg.initialQuery };
         setUi(state);
         setMaskText(state.options.mask ?? state.maskHistory[0] ?? '*.ts');
@@ -266,11 +271,50 @@ export function FindInFilesApp({ api, searchDelay = 150, previewDelay = 60 }: Fi
     }));
   };
 
+  const setSplitRatio = (ratio: number) => setUi((u) => ({ ...u, splitRatio: clampSplitRatio(ratio) }));
+
+  /** Drag the splitter between the results and the preview. */
+  const startSplitDrag = (e: MouseEvent) => {
+    if (e.button !== 0) return;
+    // Keep focus (and the caret) in the search field, like IntelliJ.
+    e.preventDefault();
+    const body = bodyRef.current;
+    if (!body) return;
+    setDragging(true);
+    const onMove = (ev: MouseEvent) => {
+      // The button was released outside the webview, so no mouseup arrived.
+      if (ev.buttons === 0) return onUp();
+      const rect = body.getBoundingClientRect();
+      if (rect.height > 0) setSplitRatio((ev.clientY - rect.top) / rect.height);
+    };
+    const onUp = () => {
+      setDragging(false);
+      window.removeEventListener('mousemove', onMove);
+      window.removeEventListener('mouseup', onUp);
+    };
+    window.addEventListener('mousemove', onMove);
+    window.addEventListener('mouseup', onUp);
+  };
+
+  const onSplitKeyDown = (e: KeyboardEvent) => {
+    const next: Record<string, number> = {
+      ArrowUp: ui.splitRatio - SPLIT_STEP,
+      ArrowDown: ui.splitRatio + SPLIT_STEP,
+      Home: MIN_SPLIT_RATIO,
+      End: MAX_SPLIT_RATIO,
+    };
+    if (!(e.key in next)) return;
+    // Don't let the dialog move the result selection.
+    e.preventDefault();
+    e.stopPropagation();
+    setSplitRatio(next[e.key]);
+  };
+
   const count = useMemo(() => countLabel(summary, options.query), [summary, options.query]);
 
   return (
     <div class="backdrop" onMouseDown={(e) => e.target === e.currentTarget && api.postMessage({ type: 'close' })}>
-      <div class="dialog fif" role="dialog" aria-label="Find in Files" onKeyDown={onKeyDown}>
+      <div class="dialog fif full" role="dialog" aria-label="Find in Files" onKeyDown={onKeyDown}>
         <header class="fif-header">
           <span class="title">Find in Files</span>
           <span class="muted count" data-testid="count">
@@ -384,27 +428,44 @@ export function FindInFilesApp({ api, searchDelay = 150, previewDelay = 60 }: Fi
           </div>
         </div>
 
-        <div class="list results" ref={listRef} role="listbox" aria-label="Results">
-          {results.map((m, i) => (
-            <div
-              key={`${m.file}:${m.line}:${i}`}
-              class={i === selected ? 'row selected' : 'row'}
-              role="option"
-              aria-selected={i === selected}
-              onMouseDown={(e) => (e.preventDefault(), setSelected(i))}
-              onDblClick={() => openMatch(m)}
-            >
-              <Highlighted className="ellipsis line-text" text={m.text} ranges={m.ranges} />
-              <span class="spacer" />
-              <span class="muted location">
-                {m.fileName} {m.line}
-              </span>
-            </div>
-          ))}
-          {options.query && summary.done && !results.length && !summary.error ? <div class="empty">Nothing found</div> : null}
-        </div>
+        <div class="fif-body" ref={bodyRef}>
+          <div class="list results" ref={listRef} role="listbox" aria-label="Results" style={{ flexBasis: `${ui.splitRatio * 100}%` }}>
+            {results.map((m, i) => (
+              <div
+                key={`${m.file}:${m.line}:${i}`}
+                class={i === selected ? 'row selected' : 'row'}
+                role="option"
+                aria-selected={i === selected}
+                onMouseDown={(e) => (e.preventDefault(), setSelected(i))}
+                onDblClick={() => openMatch(m)}
+              >
+                <Highlighted className="ellipsis line-text" text={m.text} ranges={m.ranges} />
+                <span class="spacer" />
+                <span class="muted location">
+                  {m.fileName} {m.line}
+                </span>
+              </div>
+            ))}
+            {options.query && summary.done && !results.length && !summary.error ? <div class="empty">Nothing found</div> : null}
+          </div>
 
-        <Preview preview={current ? preview : null} onOpenLine={openPreviewLine} />
+          <div
+            class={dragging ? 'splitter dragging' : 'splitter'}
+            role="separator"
+            tabIndex={0}
+            aria-orientation="horizontal"
+            aria-label="Resize preview"
+            aria-valuemin={Math.round(MIN_SPLIT_RATIO * 100)}
+            aria-valuemax={Math.round(MAX_SPLIT_RATIO * 100)}
+            aria-valuenow={Math.round(ui.splitRatio * 100)}
+            title="Drag to resize the preview (double-click to reset)"
+            onMouseDown={startSplitDrag}
+            onDblClick={() => setSplitRatio(DEFAULT_SPLIT_RATIO)}
+            onKeyDown={onSplitKeyDown}
+          />
+
+          <Preview preview={current ? preview : null} onOpenLine={openPreviewLine} />
+        </div>
 
         <footer class="fif-footer">
           <label>

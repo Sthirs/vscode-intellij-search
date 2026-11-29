@@ -43,7 +43,9 @@ export class SearchEverywherePanel extends PopupPanel<SeToHost, SeToWebview> {
   }
 
   private loadState(): SearchEverywhereState {
-    return { ...defaultSearchEverywhereState(), ...this.ctx.memento.get<Partial<SearchEverywhereState>>(STATE_KEY) };
+    // `size` was saved by versions whose popup could be resized; it is dropped.
+    const { size: _size, ...saved } = this.ctx.memento.get<Partial<SearchEverywhereState> & { size?: unknown }>(STATE_KEY) ?? {};
+    return { ...defaultSearchEverywhereState(), ...saved };
   }
 
   protected async handle(msg: SeToHost): Promise<void> {

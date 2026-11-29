@@ -10,11 +10,14 @@ import type { VsCodeApi } from '../shared/vscode';
 export interface SearchEverywhereAppProps {
   api: VsCodeApi<SeToHost>;
   searchDelay?: number;
-  /** Approximate characters available for the directory column. */
+  /** Approximate characters available for the directory column. Default: derived from the popup width. */
   dirBudget?: number;
 }
 
 const PAGE = 10;
+/** Rough width of a result-row character, and the row width taken by icon, folder name and split button. */
+const CHAR_PX = 7;
+const ROW_CHROME_PX = 200;
 
 export function fontFaceCss(fonts: FontFaceView[]): string {
   return fonts
@@ -49,7 +52,7 @@ export function ItemIcon({ icon }: { icon: IconView }) {
   }
 }
 
-export function SearchEverywhereApp({ api, searchDelay = 40, dirBudget = 60 }: SearchEverywhereAppProps) {
+export function SearchEverywhereApp({ api, searchDelay = 40, dirBudget: fixedDirBudget }: SearchEverywhereAppProps) {
   const [ready, setReady] = useState(false);
   const [state, setState] = useState<SearchEverywhereState>(defaultSearchEverywhereState);
   const [fonts, setFonts] = useState<FontFaceView[]>([]);
@@ -60,6 +63,8 @@ export function SearchEverywhereApp({ api, searchDelay = 40, dirBudget = 60 }: S
   const searchId = useRef(0);
   const inputRef = useRef<HTMLInputElement>(null);
   const listRef = useRef<HTMLDivElement>(null);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  const [dialogWidth, setDialogWidth] = useState(720);
   const lastPinned = useRef<boolean | undefined>(undefined);
 
   const focusInput = () => {
@@ -118,6 +123,15 @@ export function SearchEverywhereApp({ api, searchDelay = 40, dirBudget = 60 }: S
     return () => clearTimeout(timer);
   }, [ready, state.query, state.everywhere, state.pinned]);
 
+  useEffect(() => {
+    const el = dialogRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const observer = new ResizeObserver(() => setDialogWidth(el.getBoundingClientRect().width));
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+  const dirBudget = fixedDirBudget ?? Math.max(40, Math.floor((dialogWidth - ROW_CHROME_PX) / CHAR_PX));
+
   useEffect(() => scrollIntoViewIfNeeded(listRef.current, '.row.selected'), [selected, items]);
 
   const open = (item: SearchItemView | undefined, split: boolean) => {
@@ -163,7 +177,13 @@ export function SearchEverywhereApp({ api, searchDelay = 40, dirBudget = 60 }: S
   return (
     <div class="backdrop" onMouseDown={(e) => e.target === e.currentTarget && api.postMessage({ type: 'close' })}>
       {fonts.length ? <style>{fontFaceCss(fonts)}</style> : null}
-      <div class="dialog se" role="dialog" aria-label="Search Everywhere" onKeyDown={onKeyDown}>
+      <div
+        ref={dialogRef}
+        class="dialog se full"
+        role="dialog"
+        aria-label="Search Everywhere"
+        onKeyDown={onKeyDown}
+      >
         <header class="se-header">
           <div class="tabs" role="tablist">
             <button class="tab" role="tab" aria-selected="true">

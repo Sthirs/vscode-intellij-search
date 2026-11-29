@@ -42,6 +42,11 @@ describe('Find in Files webview', () => {
     expect(of('ready')).toHaveLength(1);
   });
 
+  it('fills the editor area', async () => {
+    await setup();
+    expect(screen.getByRole('dialog').classList.contains('full')).toBe(true);
+  });
+
   it('prefills the initial query and searches immediately', async () => {
     const { input, last } = await setup('infras');
     expect(input.value).toBe('infras');
@@ -263,6 +268,98 @@ describe('Find in Files webview', () => {
     await flush();
     expect(screen.getByLabelText('Search text').tagName).toBe('TEXTAREA');
     void input;
+  });
+
+  describe('results / preview splitter', () => {
+    const splitter = () => screen.getByRole('separator', { name: 'Resize preview' });
+    const resultsBasis = () => (screen.getByRole('listbox', { name: 'Results' }) as HTMLElement).style.flexBasis;
+    /** Give the results + preview area a 500px height starting at y = 100. */
+    const sizeBody = () => {
+      const body = document.querySelector('.fif-body') as HTMLElement;
+      body.getBoundingClientRect = () => ({ top: 100, height: 500, bottom: 600, left: 0, right: 800, width: 800, x: 0, y: 100, toJSON() {} }) as DOMRect;
+    };
+
+    it('starts at the default split', async () => {
+      await setup();
+      expect(resultsBasis()).toBe('40%');
+      expect(splitter().getAttribute('aria-valuenow')).toBe('40');
+    });
+
+    it('restores the saved split', async () => {
+      await setup(undefined, { ...defaultFindState(), splitRatio: 0.25 });
+      expect(resultsBasis()).toBe('25%');
+    });
+
+    it('clamps an invalid saved split', async () => {
+      await setup(undefined, { ...defaultFindState(), splitRatio: 5 });
+      expect(resultsBasis()).toBe('90%');
+    });
+
+    it('resizes the preview by dragging and persists the split', async () => {
+      const { last } = await setup();
+      sizeBody();
+      fireEvent.mouseDown(splitter(), { button: 0, clientY: 300 });
+      expect(splitter().classList.contains('dragging')).toBe(true);
+      fireEvent.mouseMove(window, { clientY: 200, buttons: 1 });
+      expect(resultsBasis()).toBe('20%');
+      fireEvent.mouseUp(window, { clientY: 200 });
+      expect(splitter().classList.contains('dragging')).toBe(false);
+      // Movement after release does nothing.
+      fireEvent.mouseMove(window, { clientY: 500, buttons: 1 });
+      expect(resultsBasis()).toBe('20%');
+      await flush(300);
+      expect(last('state').state.splitRatio).toBeCloseTo(0.2);
+    });
+
+    it('clamps dragging to the bounds', async () => {
+      await setup();
+      sizeBody();
+      fireEvent.mouseDown(splitter(), { button: 0, clientY: 300 });
+      fireEvent.mouseMove(window, { clientY: 0, buttons: 1 });
+      expect(resultsBasis()).toBe('10%');
+      fireEvent.mouseMove(window, { clientY: 10_000, buttons: 1 });
+      expect(resultsBasis()).toBe('90%');
+    });
+
+    it('ends the drag when the button was released outside the webview', async () => {
+      await setup();
+      sizeBody();
+      fireEvent.mouseDown(splitter(), { button: 0, clientY: 300 });
+      fireEvent.mouseMove(window, { clientY: 350, buttons: 0 });
+      expect(resultsBasis()).toBe('40%');
+      expect(splitter().classList.contains('dragging')).toBe(false);
+    });
+
+    it('resizes with the keyboard without moving the selection', async () => {
+      const { input, last } = await setup();
+      await type(input, 'q');
+      await hostSend({
+        type: 'results',
+        requestId: last('search').requestId,
+        matches: [match('a.ts', 1, 'q one', [[0, 1]]), match('b.ts', 2, 'q two', [[0, 1]])],
+        reset: true,
+        done: true,
+        matchCount: 2,
+        fileCount: 2,
+        limitHit: false,
+      });
+      fireEvent.keyDown(splitter(), { key: 'ArrowDown' });
+      expect(resultsBasis()).toBe('45%');
+      fireEvent.keyDown(splitter(), { key: 'ArrowUp' });
+      fireEvent.keyDown(splitter(), { key: 'ArrowUp' });
+      expect(resultsBasis()).toBe('35%');
+      fireEvent.keyDown(splitter(), { key: 'Home' });
+      expect(resultsBasis()).toBe('10%');
+      fireEvent.keyDown(splitter(), { key: 'End' });
+      expect(resultsBasis()).toBe('90%');
+      expect(rows()[0].classList.contains('selected')).toBe(true);
+    });
+
+    it('resets the split on double-click', async () => {
+      await setup(undefined, { ...defaultFindState(), splitRatio: 0.7 });
+      fireEvent.dblClick(splitter());
+      expect(resultsBasis()).toBe('40%');
+    });
   });
 
   it('reports focus loss and persists state', async () => {

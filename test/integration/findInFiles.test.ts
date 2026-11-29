@@ -2,7 +2,8 @@ import * as assert from 'assert';
 import { promises as fs } from 'fs';
 import * as vscode from 'vscode';
 import type { TestApi } from '../../src/extension';
-import type { FindOptions, FindToWebview, TextMatchView } from '../../src/shared/protocol';
+import { defaultFindState } from '../../src/shared/defaults';
+import type { FindOptions, FindToWebview, FindUiState, TextMatchView } from '../../src/shared/protocol';
 import type { FindInFilesPanel } from '../../src/webview/FindInFilesPanel';
 import { closeAllEditors, getApi, recorder, ws } from './helpers';
 
@@ -231,6 +232,31 @@ suite('Find in Files', () => {
   test('re-running the command reuses the open popup', async () => {
     await vscode.commands.executeCommand('intellijSearch.findInFiles');
     assert.strictEqual(api.findInFiles(), panel);
+  });
+
+  async function reopenInit(): Promise<FindUiState> {
+    panel.dispose();
+    await vscode.commands.executeCommand('intellijSearch.findInFiles');
+    panel = api.findInFiles()!;
+    const rec = recorder<FindToWebview>(panel);
+    await panel.dispatch({ type: 'ready' });
+    rec.dispose();
+    return rec.of('init')[0].state;
+  }
+
+  test('persists the results / preview split', async () => {
+    await panel.dispatch({ type: 'state', state: { ...defaultFindState(), splitRatio: 0.65 } });
+    assert.strictEqual((await reopenInit()).splitRatio, 0.65);
+    await panel.dispatch({ type: 'state', state: defaultFindState() });
+  });
+
+  test('defaults the split for state saved without one, and clamps a bad one', async () => {
+    const { splitRatio: _omit, ...legacy } = defaultFindState();
+    await panel.dispatch({ type: 'state', state: legacy as FindUiState });
+    assert.strictEqual((await reopenInit()).splitRatio, 0.4);
+    await panel.dispatch({ type: 'state', state: { ...defaultFindState(), splitRatio: 7 } });
+    assert.strictEqual((await reopenInit()).splitRatio, 0.9);
+    await panel.dispatch({ type: 'state', state: defaultFindState() });
   });
 
   test('Escape (close message) disposes the panel', async () => {

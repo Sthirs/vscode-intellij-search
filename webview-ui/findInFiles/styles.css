@@ -1,10 +1,5 @@
 @import '../shared/base.css';
 
-.backdrop { align-items: center; }
-.dialog.fif {
-  width: min(1250px, calc(100vw - 32px));
-  height: min(880px, calc(100vh - 32px));
-}
 .spacer { flex: 1; }
 
 .fif-header {
@@ -42,7 +37,32 @@
 .scope-detail { flex: 1; display: flex; align-items: center; gap: 6px; margin-left: 30px; min-width: 0; }
 .directory-input { flex: 1; min-width: 0; }
 
-.results { flex: 0 0 40%; padding: 2px 0; border-bottom: 1px solid var(--ij-border); }
+/* Results, splitter and preview; the results take `splitRatio` of this area. */
+.fif-body { flex: 1; display: flex; flex-direction: column; min-height: 0; }
+.results { flex: 0 0 40%; min-height: 0; padding: 2px 0; }
+
+/* A 1px line with a 7px hit area overlapping its neighbours. */
+.splitter {
+  flex: none;
+  height: 7px;
+  margin: -3px 0;
+  position: relative;
+  z-index: 1;
+  cursor: row-resize;
+  outline: none;
+}
+.splitter::after {
+  content: '';
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 3px;
+  height: 1px;
+  background: var(--ij-border);
+}
+.splitter:hover::after,
+.splitter:focus-visible::after,
+.splitter.dragging::after { top: 2px; height: 3px; background: var(--ij-focus); }
 .results .line-text { flex: 0 1 auto; }
 .results .location { flex: none; padding-left: 16px; }
 .results .row.selected .location { color: inherit; opacity: 0.85; }

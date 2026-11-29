@@ -8,7 +8,7 @@ import type { PreviewHighlighter } from '../services/highlighter';
 import { getRipgrepPath } from '../services/ripgrep';
 import { runTextSearch } from '../services/ripgrepRunner';
 import { basename, dirname } from '../shared/pathFormat';
-import { defaultFindState } from '../shared/defaults';
+import { clampSplitRatio, defaultFindState } from '../shared/defaults';
 import type { FindOptions, FindToHost, FindToWebview, FindUiState, TextMatchView } from '../shared/protocol';
 import { HostDeps, PopupPanel } from './PopupPanel';
 
@@ -42,7 +42,12 @@ export class FindInFilesPanel extends PopupPanel<FindToHost, FindToWebview> {
   private loadState(): FindUiState {
     const saved = this.ctx.memento.get<Partial<FindUiState>>(STATE_KEY);
     const def = defaultFindState();
-    return { ...def, ...saved, options: { ...def.options, ...(saved?.options ?? {}) } };
+    return {
+      ...def,
+      ...saved,
+      options: { ...def.options, ...(saved?.options ?? {}) },
+      splitRatio: clampSplitRatio(saved?.splitRatio ?? def.splitRatio),
+    };
   }
 
   protected async handle(msg: FindToHost): Promise<void> {

@@ -1,10 +1,5 @@
 @import '../shared/base.css';
 
-.backdrop { padding-top: 14vh; }
-.dialog.se {
-  width: min(720px, calc(100vw - 32px));
-  height: min(720px, calc(100vh - 14vh - 16px));
-}
 .spacer { flex: 1; }
 
 .se-header { display: flex; align-items: center; gap: 6px; padding: 8px 10px 0 12px; }

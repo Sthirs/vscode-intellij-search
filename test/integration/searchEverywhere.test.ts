@@ -2,7 +2,7 @@ import * as assert from 'assert';
 import { promises as fs } from 'fs';
 import * as vscode from 'vscode';
 import type { TestApi } from '../../src/extension';
-import type { SearchItemView, SeToWebview } from '../../src/shared/protocol';
+import type { SearchEverywhereState, SearchItemView, SeToWebview } from '../../src/shared/protocol';
 import type { SearchEverywherePanel } from '../../src/webview/SearchEverywherePanel';
 import { closeAllEditors, getApi, recorder, waitFor, workspaceRoot, ws } from './helpers';
 
@@ -134,6 +134,20 @@ suite('Search Everywhere', () => {
     panel = api.searchEverywhere()!;
     const items = await search('');
     assert.deepStrictEqual(items.slice(0, 2).map(rel), ['README.md', 'docs/guide.md']);
+  });
+
+  test('drops the popup size saved by versions with a resizable popup', async () => {
+    // The host stores the state as sent, like the state of an older version.
+    const legacy = { query: 'readme', everywhere: false, pinned: false, size: { width: 640, height: 420 } };
+    await panel.dispatch({ type: 'state', state: legacy as SearchEverywhereState });
+    panel.dispose();
+    await vscode.commands.executeCommand('intellijSearch.searchEverywhere');
+    panel = api.searchEverywhere()!;
+    const rec = recorder<SeToWebview>(panel);
+    await panel.dispatch({ type: 'ready' });
+    rec.dispose();
+    assert.deepStrictEqual(rec.of('init')[0].state, { query: 'readme', everywhere: false, pinned: false });
+    await panel.dispatch({ type: 'state', state: { query: '', everywhere: false, pinned: false } });
   });
 
   test('the index follows file creation and deletion', async () => {

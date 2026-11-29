@@ -65,6 +65,16 @@ button { font: inherit; color: inherit; }
   flex-direction: column;
   overflow: hidden;
   min-width: 0;
+  position: relative;
+}
+
+/* A popup fills the whole webview (the editor area), with no frame around it. */
+.dialog.full {
+  width: 100vw;
+  height: 100vh;
+  border: none;
+  border-radius: 0;
+  box-shadow: none;
 }
 
 .icon { width: 16px; height: 16px; flex: none; display: block; }

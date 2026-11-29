@@ -1,6 +1,6 @@
 # IntelliJ Search — Specifications
 
-IntelliJ Search is a VS Code extension that brings IntelliJ IDEA's **Find in Files** and **Search Everywhere › Files** popups to VS Code. The extension host is **TypeScript** on Node; the popups are **Preact** apps rendered in webviews. Text search and file listing are done by **ripgrep**. The extension is packaged as a `.vsix` and distributed only as an asset of its GitHub releases.
+IntelliJ Search is a VS Code extension that brings IntelliJ IDEA's **Find in Files** and **Search Everywhere › Files** popups to VS Code, together with the look of IntelliJ's *Project* view for the Explorer: the IntelliJ New UI file icon theme and *Select Opened File*. The extension host is **TypeScript** on Node; the popups are **Preact** apps rendered in webviews. Text search and file listing are done by **ripgrep**. The extension is packaged as a `.vsix` and distributed only as an asset of its GitHub releases.
 
 ---
 
@@ -26,6 +26,7 @@ IntelliJ Search is a VS Code extension that brings IntelliJ IDEA's **Find in Fil
 18. [Continuous integration and releases](#18-continuous-integration-and-releases)
 19. [Non-functional requirements](#19-non-functional-requirements)
 20. [Limitations](#20-limitations)
+21. [Explorer](#21-explorer)
 
 ---
 
@@ -33,7 +34,7 @@ IntelliJ Search is a VS Code extension that brings IntelliJ IDEA's **Find in Fil
 
 | Term | Meaning |
 | --- | --- |
-| **Popup** | One of the two search UIs. Technically a webview panel in the active editor group, styled as a centered dialog ([ADR-0002](adr/0002-popups-as-webview-panels.md)). |
+| **Popup** | One of the two search UIs. Technically a webview panel in the active editor group that fills the editor area ([ADR-0002](adr/0002-popups-as-webview-panels.md)). |
 | **Host** | The extension code running in VS Code's extension host (`src/`). |
 | **Webview app** | The Preact UI running inside a popup (`webview-ui/`). |
 | **Workspace folder** | A root of the open VS Code workspace. IntelliJ calls these *modules*. |
@@ -77,8 +78,9 @@ Only one popup is open at a time: opening one disposes the other.
 | Command | Title | Default key (macOS) |
 | --- | --- | --- |
 | `intellijSearch.findInFiles` | Find in Files (IntelliJ) | `Ctrl+Shift+F` (`Cmd+Shift+F`) |
-| `intellijSearch.searchEverywhere` | Search Everywhere: Files (IntelliJ) | `Ctrl+Shift+P` (`Cmd+Shift+P`) |
-| `workbench.action.showCommands` (built-in) | Command Palette | `Ctrl+Shift+A` (`Cmd+Shift+A`), like IntelliJ's *Find Action*. `F1` keeps working. |
+| `intellijSearch.searchEverywhere` | Search Everywhere: Files (IntelliJ) | `Ctrl+Shift+N` (`Cmd+Shift+O`), like IntelliJ's *Go to File*. Replaces VS Code's *New Window* binding. |
+| `intellijSearch.selectOpenedFile` | Select Opened File | `Alt+Shift+1` (also on macOS) |
+| `workbench.action.showCommands` (built-in) | Command Palette | `Ctrl+Shift+A` (`Cmd+Shift+A`), like IntelliJ's *Find Action*. `Ctrl+Shift+P` (`Cmd+Shift+P`) and `F1` keep working. |
 
 - The extension activates when one of its commands runs (`activationEvents` is empty; VS Code derives them from `contributes.commands`).
 - Running a command while its popup is already open reveals the existing popup and focuses its input instead of creating a new one.
@@ -90,7 +92,7 @@ Only one popup is open at a time: opening one disposes the other.
 Both popups share these rules (`src/webview/PopupPanel.ts`):
 
 - A popup opens as a webview panel in the active editor column, takes focus, and retains its context while hidden.
-- The popup renders as a centered dialog over a backdrop. Clicking the backdrop closes it.
+- The popup fills the whole editor area, with no margin, border, rounded corners or shadow ([ADR-0002](adr/0002-popups-as-webview-panels.md)). It cannot be resized.
 - `Esc` closes the popup.
 - Choosing a result closes the popup and then opens the target.
 - **Focus loss** closes the popup when all of these are true:
@@ -190,6 +192,12 @@ While an index is being built for the first time, the popup shows an *indexing* 
 | Open in right split | `Shift+Enter`, split icon | As above, in the column beside the active one. |
 | Reveal folder | `Enter` on a folder | Closes the popup and runs `revealInExplorer` on the folder. |
 
+### 6.5 Size
+
+- The popup fills the editor area, like Find in Files ([§4](#4-popup-behaviour)); it has no resize handles.
+- A `size` saved by earlier versions, whose popup could be resized, is dropped when the state is loaded.
+- The directory column is middle-truncated to a character budget derived from the popup width.
+
 ## 7. Matching and ranking
 
 Search Everywhere matching is modelled on IntelliJ's *Goto File* (`MinusculeMatcher` with a leading `*`). It lives in `src/core/fuzzyMatcher.ts` and `src/core/ranker.ts`.
@@ -233,6 +241,10 @@ Score = `tier × 10 000 + match score + MRU boost`, where:
 ## 9. Preview
 
 - The Find in Files preview follows the selected result, 60 ms after the selection settles.
+- A horizontal splitter between the results and the preview sets their heights. The results take a fraction of the area (`splitRatio`, default 40 %, clamped to 10 %–90 %); the preview gets the rest.
+  - Dragging the splitter resizes; double-clicking it resets to the default.
+  - The splitter is focusable (`role="separator"`): `↑/↓` move it by 5 %, `Home`/`End` to its bounds. These keys do not move the result selection while the splitter has focus.
+  - The split is persisted ([§12](#12-persisted-state)). A missing or invalid saved value becomes the default, an out-of-range one is clamped.
 - It shows the file name, its directory, and up to 400 lines before and after the match, with the focus line scrolled into view and the match ranges highlighted.
 - Syntax highlighting uses Shiki with the user's **active color theme** (including themes that `include` a parent theme), and the language VS Code associates with the file name. Unknown languages render as plain text ([ADR-0006](adr/0006-preview-highlighting-and-icons.md)).
 - Files larger than 2 MiB are previewed from their first 2 MiB.
@@ -262,7 +274,7 @@ Stored in the workspace `Memento` (`context.workspaceState`), so it is per works
 
 | Key | Contents |
 | --- | --- |
-| `intellijSearch.find.state` | Find in Files options (query, toggles, mask, scope), mask history, directory history, multi-line input, *open in new tab*, pinned. |
+| `intellijSearch.find.state` | Find in Files options (query, toggles, mask, scope), mask history, directory history, multi-line input, *open in new tab*, pinned, results / preview split ratio. |
 | `intellijSearch.everywhere.state` | Search Everywhere query, *All Places* flag, pinned. |
 | `intellijSearch.recentFiles` | MRU: up to 50 absolute `/`-separated paths of `file://` editors, most recent first. |
 
@@ -307,7 +319,7 @@ All host ↔ webview messages are discriminated unions (`type` field) in `src/sh
   - `dist/webview/{findInFiles,searchEverywhere}.{js,css}` — the webview apps, IIFE, `target: es2022`, Preact automatic JSX.
 - `--production` cleans `dist/`, minifies and drops source maps.
 - `npm run package` builds for production and runs `vsce package --no-dependencies`. Runtime dependencies (Preact, Shiki) are bundled, so `node_modules` is not shipped.
-- `.vscodeignore` ships only `dist/`, `media/`, `package.json`, `README.md` and `LICENSE`.
+- `.vscodeignore` ships only `dist/`, `media/`, `package.json`, `README.md`, `LICENSE` and `NOTICE`.
 
 ## 17. Testing
 
@@ -340,6 +352,40 @@ Every user-facing feature has at least one integration test. The host exposes a 
 
 ## 20. Limitations
 
-- VS Code has no API for floating windows, so each popup is an editor tab styled as a dialog ([ADR-0002](adr/0002-popups-as-webview-panels.md)).
+- VS Code has no API for floating windows, so each popup is an editor tab that fills the editor area ([ADR-0002](adr/0002-popups-as-webview-panels.md)).
 - Only `file://` workspace folders are searched; virtual and remote-only file systems are not.
 - Keybindings can conflict with other extensions (e.g. IntelliJ IDEA Keybindings binds `Ctrl+Shift+F`). VS Code does not let an extension win such a conflict; users fix it in their own keybindings (see the README).
+- *Select Opened File*'s `Alt+Shift+1` replaces VS Code's default for *View: Move Editor into First Group* on Linux and Windows (macOS uses `Ctrl+Cmd+1` for it).
+- The IntelliJ New UI icon theme chooses icons by name only: it cannot show IntelliJ's source, test, resources or excluded *roots* (which come from the project model) or content-based icons such as the Kubernetes plugin's.
+
+## 21. Explorer
+
+### 21.1 IntelliJ New UI icon theme
+
+- The extension contributes the file icon theme **IntelliJ New UI** (id `intellij-new-ui`, `media/icon-theme/intellij-new-ui.json`). It is opt-in: the user selects it under *Preferences › File Icon Theme* ([ADR-0010](adr/0010-intellij-icon-theme.md)).
+- The icons are IntelliJ IDEA's New UI SVGs from `JetBrains/intellij-community` (`platform/icons/src/expui/`, Apache License 2.0), vendored at a pinned commit by `scripts/fetch-intellij-icons.mjs`, which also generates the theme JSON. Each SVG starts with a comment naming its source; `NOTICE` carries the attribution.
+- Dark and high-contrast themes use the `_dark` variants; light themes use the light ones (the theme's `light` section). An icon without an upstream `_dark` variant uses the light one in both.
+- Icons do not change when a folder is expanded, like IntelliJ.
+
+| Item | Icon (`expui/…`) |
+| --- | --- |
+| Workspace folder (root) | `nodes/module` |
+| Folder | `nodes/folder` |
+| `.github` | `nodes/folderGithub` |
+| `node_modules` | `nodes/excludeRoot` |
+| Any other file | `fileTypes/text` |
+| `.gitignore`, `.dockerignore`, `.npmignore`, `.prettierignore`, `.eslintignore`, `.vscodeignore` | `fileTypes/ignored` |
+| `Dockerfile`, `Containerfile` · `Jenkinsfile` · `.editorconfig` | `fileTypes/docker` · `jenkins` · `editorConfig` |
+| `yaml`, `yml` · `json`, `jsonc`, `json5` · `md`, `markdown` · `xml` · `properties` · `toml` | `fileTypes/yaml` · `json` · `markdown` · `xml` · `properties` · `toml` |
+| `js`, `mjs`, `cjs`, `jsx` · `ts`, `mts`, `cts`, `tsx` · `html`, `htm` · `css` · `vue` · `graphql`, `gql` | `fileTypes/javaScript` · `typeScript` · `html` · `css` · `vue` · `graphql` |
+| `java` · `groovy` · `gradle`, `gradle.kts` · `c` · `cpp`, `cc`, `cxx`, `hpp` · `h` · `cs` | `fileTypes/java` · `groovy` · `gradle` · `c` · `cpp` · `h` · `Csharp` |
+| `sh`, `bash`, `zsh` · `sql` · `tf`, `tfvars` · `http`, `rest` · `patch`, `diff` · `ipynb` | `fileTypes/shell` · `sql` · `terraform` · `http` · `patch` · `jupyter` |
+| `txt`, `log` · `csv`, `tsv` · images · archives · fonts | `fileTypes/text` · `csv` · `image` · `archive` · `font` |
+
+- File names win over extensions, which win over language ids (`shellscript`, `dockerfile`, `javascript`, `typescript`, …), as in every VS Code icon theme. Search Everywhere shows the same icons when the theme is active ([§10](#10-file-icons)).
+
+### 21.2 Select Opened File
+
+- The command `intellijSearch.selectOpenedFile` (*Select Opened File*) reveals and selects the active editor's resource in the Explorer, expanding its folders, with `revealInExplorer`.
+- It is a button with IntelliJ's *locate* (crosshair) icon in the Explorer's title bar (`view/title`, `navigation` group, when `view == workbench.explorer.fileView`), and is bound to `Alt+Shift+1`.
+- The resource is the active text editor's document, otherwise the active tab's input: custom editors (e.g. images), notebooks, and the modified side of text and notebook diffs. With no such editor, the command does nothing.

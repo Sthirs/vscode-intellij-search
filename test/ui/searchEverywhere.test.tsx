@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/preact';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { SearchItemView, SeToHost } from '../../src/shared/protocol';
+import type { SearchEverywhereState, SearchItemView, SeToHost } from '../../src/shared/protocol';
 import { fontFaceCss, SearchEverywhereApp } from '../../webview-ui/searchEverywhere/App';
 import { flush, hostSend, mockApi, rows } from './helpers';
 
@@ -20,7 +20,7 @@ const item = (id: string, opts: Partial<SearchItemView> = {}): SearchItemView =>
   };
 };
 
-async function setup(state = { query: '', everywhere: false, pinned: false }) {
+async function setup(state: Partial<SearchEverywhereState> = { query: '', everywhere: false, pinned: false }) {
   const m = mockApi<SeToHost>();
   render(<SearchEverywhereApp api={m.api} searchDelay={40} dirBudget={40} />);
   await flush();
@@ -176,6 +176,15 @@ describe('Search Everywhere webview', () => {
     await flush();
     expect(of('state')).toHaveLength(before + 1);
     expect(of('state')[before].state.pinned).toBe(true);
+  });
+
+  it('fills the editor area, without resize handles', async () => {
+    await setup();
+    const dialog = screen.getByRole('dialog') as HTMLElement;
+    expect(dialog.classList.contains('full')).toBe(true);
+    expect(dialog.style.width).toBe('');
+    expect(document.querySelector('.resize-handle')).toBeNull();
+    expect(screen.queryByLabelText('Resize popup')).toBeNull();
   });
 
   it('closes on Escape and reports focus loss', async () => {

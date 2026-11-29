@@ -1,7 +1,7 @@
 {
   "name": "intellij-search",
   "displayName": "IntelliJ Search",
-  "description": "IntelliJ IDEA-style Find in Files (Ctrl+Shift+F) and Search Everywhere (Ctrl+Shift+P) popups.",
+  "description": "IntelliJ IDEA-style Find in Files (Ctrl+Shift+F) and Search Everywhere (Ctrl+Shift+N) popups, the IntelliJ New UI file icon theme and Select Opened File for the Explorer.",
   "version": "0.1.0",
   "publisher": "sthirs",
   "license": "MIT",
@@ -31,6 +31,15 @@
         "command": "intellijSearch.searchEverywhere",
         "title": "Search Everywhere: Files (IntelliJ)",
         "category": "IntelliJ Search"
+      },
+      {
+        "command": "intellijSearch.selectOpenedFile",
+        "title": "Select Opened File",
+        "category": "IntelliJ Search",
+        "icon": {
+          "light": "media/locate.svg",
+          "dark": "media/locate_dark.svg"
+        }
       }
     ],
     "keybindings": [
@@ -41,13 +50,33 @@
       },
       {
         "command": "intellijSearch.searchEverywhere",
-        "key": "ctrl+shift+p",
-        "mac": "cmd+shift+p"
+        "key": "ctrl+shift+n",
+        "mac": "cmd+shift+o"
       },
       {
         "command": "workbench.action.showCommands",
         "key": "ctrl+shift+a",
         "mac": "cmd+shift+a"
+      },
+      {
+        "command": "intellijSearch.selectOpenedFile",
+        "key": "alt+shift+1"
+      }
+    ],
+    "menus": {
+      "view/title": [
+        {
+          "command": "intellijSearch.selectOpenedFile",
+          "when": "view == workbench.explorer.fileView",
+          "group": "navigation"
+        }
+      ]
+    },
+    "iconThemes": [
+      {
+        "id": "intellij-new-ui",
+        "label": "IntelliJ New UI",
+        "path": "./media/icon-theme/intellij-new-ui.json"
       }
     ],
     "configuration": {
@@ -86,7 +115,8 @@
     "pretest:integration": "npm run build && tsc -p test/integration",
     "test:integration": "vscode-test",
     "test": "npm run typecheck && npm run test:unit && npm run test:ui && npm run test:integration",
-    "package": "npm run build -- --production && vsce package --no-dependencies"
+    "package": "npm run build -- --production && vsce package --no-dependencies",
+    "screenshots": "bash ./scripts/capture-screenshots.sh"
   },
   "devDependencies": {
     "@testing-library/preact": "^3.2.6",
