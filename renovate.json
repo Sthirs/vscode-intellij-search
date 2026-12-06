@@ -1,6 +1,9 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
   "extends": ["config:recommended", ":semanticCommits"],
+  "automerge": true,
+  "automergeType": "pr",
+  "platformAutomerge": true,
   "schedule": ["before 6am on monday"],
   "prConcurrentLimit": 5,
   "rangeStrategy": "bump",
@@ -50,17 +53,9 @@
       "minimumReleaseAge": "7 days"
     },
     {
-      "description": "Low-risk dev dependency updates merge automatically once CI passes.",
-      "matchDepTypes": ["devDependencies"],
-      "minimumReleaseAge": "7 days",
-      "matchUpdateTypes": ["minor", "patch"],
-      "automerge": true
-    },
-    {
       "description": "Keep GitHub Actions updates together.",
       "matchManagers": ["github-actions"],
       "groupName": "GitHub Actions",
-      "automerge": true,
       "matchUpdateTypes": ["minor", "patch", "digest"]
     },
     {
