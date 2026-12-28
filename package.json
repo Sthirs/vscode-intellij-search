@@ -134,6 +134,6 @@
   },
   "dependencies": {
     "preact": "^11.2.0",
-    "shiki": "^4.6.1"
+    "shiki": "^4.6.2"
   }
 }
