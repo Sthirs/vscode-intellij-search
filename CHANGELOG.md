@@ -1,5 +1,13 @@
 # Changelog
 
+## [1.0.1](https://github.com/Sthirs/vscode-intellij-search/compare/v1.0.0...v1.0.1) (2026-12-29)
+
+
+### Bug Fixes
+
+* **deps:** update dependency shiki to ^4.6.1 ([#22](https://github.com/Sthirs/vscode-intellij-search/issues/22)) ([087028b](https://github.com/Sthirs/vscode-intellij-search/commit/087028b54f7ac18f03a29c483466afe674373296))
+* **deps:** update dependency shiki to ^4.6.2 ([#24](https://github.com/Sthirs/vscode-intellij-search/issues/24)) ([c677aae](https://github.com/Sthirs/vscode-intellij-search/commit/c677aaeece50de0dafc4b78ce1cb34669698c3db))
+
 ## [1.0.0](https://github.com/Sthirs/vscode-intellij-search/compare/v0.1.0...v1.0.0) (2026-11-29)
 
 
